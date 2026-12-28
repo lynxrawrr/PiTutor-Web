@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -12,7 +13,8 @@ import {
   type CreateCourseInput,
   type CreateLessonInput,
 } from "@/lib/validations/course.validation";
-import { getVideoEmbedUrl } from "@/lib/utils/video";
+import { createSlug } from "@/lib/utils/slug";
+import { detectVideoProvider, getVideoEmbedUrl } from "@/lib/utils/video";
 
 const updateCourseSchema = createCourseSchema.partial().extend({
   courseId: z.string().min(1),
@@ -82,6 +84,26 @@ async function assertLessonOwnership(lessonId: string, user: CurrentUser) {
   return lesson;
 }
 
+async function generateUniqueCourseSlug(title: string) {
+  const baseSlug = createSlug(title) || "course";
+  let candidate = baseSlug;
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const existing = await prisma.course.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      return candidate;
+    }
+
+    candidate = `${baseSlug}-${randomBytes(3).toString("hex")}`;
+  }
+
+  return `${baseSlug}-${Date.now()}`;
+}
+
 export async function createCourse(input: CreateCourseInput) {
   const user = await requireRole(["TUTOR", "ADMIN"]);
   const data = createCourseSchema.parse(input);
@@ -93,14 +115,13 @@ export async function createCourse(input: CreateCourseInput) {
     throw new Error("Profil tutor belum tersedia.");
   }
 
+  const slug = await generateUniqueCourseSlug(data.title);
+
   const course = await prisma.course.create({
     data: {
       tutorId: tutor.id,
       title: data.title,
-      slug: data.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)/g, ""),
+      slug,
       description: data.description,
       category: data.category,
       level: data.level,
@@ -133,9 +154,10 @@ export async function createLesson(courseId: string, input: CreateLessonInput) {
   const user = await requireRole(["TUTOR", "ADMIN"]);
   const data = createLessonSchema.parse(input);
   await assertCourseOwnership(courseId, user);
+  const videoProvider = detectVideoProvider(data.videoUrl);
   const embedUrl = getVideoEmbedUrl(data.videoUrl);
 
-  if (!embedUrl) {
+  if (!videoProvider || !embedUrl) {
     throw new Error("Video URL tidak valid.");
   }
 
@@ -146,7 +168,7 @@ export async function createLesson(courseId: string, input: CreateLessonInput) {
       description: data.description,
       videoUrl: data.videoUrl,
       embedUrl,
-      videoProvider: "YOUTUBE",
+      videoProvider,
       moduleUrl: data.moduleUrl || null,
       order: data.order,
       duration: data.duration,
@@ -162,14 +184,32 @@ export async function updateLesson(input: z.infer<typeof updateLessonSchema>) {
   const { lessonId, ...data } = updateLessonSchema.parse(input);
   await assertLessonOwnership(lessonId, user);
 
-  const embedUrl = data.videoUrl ? getVideoEmbedUrl(data.videoUrl) : undefined;
+  let embedUrl: string | undefined;
+  let videoProvider:
+    | "YOUTUBE"
+    | "VIMEO"
+    | "GOOGLE_DRIVE"
+    | "CUSTOM_EMBED"
+    | undefined;
+
+  if (data.videoUrl) {
+    const detectedProvider = detectVideoProvider(data.videoUrl);
+    const resolvedEmbedUrl = getVideoEmbedUrl(data.videoUrl);
+
+    if (!detectedProvider || !resolvedEmbedUrl) {
+      throw new Error("Video URL tidak valid.");
+    }
+
+    videoProvider = detectedProvider;
+    embedUrl = resolvedEmbedUrl;
+  }
 
   const lesson = await prisma.lesson.update({
     where: { id: lessonId },
     data: {
       ...data,
       embedUrl,
-      videoProvider: data.videoUrl ? "YOUTUBE" : undefined,
+      videoProvider,
       moduleUrl: data.moduleUrl || undefined,
     },
   });

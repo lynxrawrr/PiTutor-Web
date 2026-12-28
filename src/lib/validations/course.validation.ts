@@ -37,7 +37,8 @@ export const createLessonSchema = z.object({
     .trim()
     .url("Video URL harus berupa URL valid.")
     .refine((value) => Boolean(getVideoEmbedUrl(value)), {
-      message: "Untuk MVP, gunakan URL YouTube yang valid.",
+      message:
+        "Gunakan URL video http/https yang valid (YouTube, Vimeo, Google Drive, atau embed URL).",
     }),
   moduleUrl: optionalUrl,
   order: z.coerce.number().int().min(1, "Urutan lesson dimulai dari 1."),

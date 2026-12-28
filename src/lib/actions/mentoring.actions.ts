@@ -124,23 +124,34 @@ export async function bookMentoringSession(input: BookingInput) {
   const user = await requireRole(["LEARNER"]);
   const data = bookingSchema.parse(input);
 
-  const booking = await prisma.mentoringBooking.create({
-    data: {
-      learnerId: user.id,
-      tutorId: data.tutorId,
-      scheduleId: data.scheduleId,
-      topic: data.topic,
-      goals: data.goals,
-    },
-  });
+  const booking = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.mentorSchedule.updateMany({
+      where: {
+        id: data.scheduleId,
+        tutorId: data.tutorId,
+        isBooked: false,
+      },
+      data: { isBooked: true },
+    });
 
-  await prisma.mentorSchedule.update({
-    where: { id: data.scheduleId },
-    data: { isBooked: true },
+    if (claimed.count === 0) {
+      throw new Error("Jadwal mentoring sudah dibooking atau tidak tersedia.");
+    }
+
+    return tx.mentoringBooking.create({
+      data: {
+        learnerId: user.id,
+        tutorId: data.tutorId,
+        scheduleId: data.scheduleId,
+        topic: data.topic,
+        goals: data.goals,
+      },
+    });
   });
 
   revalidatePath("/dashboard/learner/mentoring");
   revalidatePath("/dashboard/tutor/bookings");
+  revalidatePath("/dashboard/tutor/schedules");
   return booking;
 }
 
@@ -164,15 +175,41 @@ export async function rejectBooking(bookingId: string, reason?: string) {
   const user = await requireRole(["TUTOR", "ADMIN"]);
   await assertBookingTutorOwnership(bookingId, user);
 
-  const booking = await prisma.mentoringBooking.update({
-    where: { id: bookingId },
-    data: {
-      status: "REJECTED",
-      rejectionReason: reason,
-    },
+  const booking = await prisma.$transaction(async (tx) => {
+    const existing = await tx.mentoringBooking.findUnique({
+      where: { id: bookingId },
+      select: { id: true, status: true, scheduleId: true },
+    });
+
+    if (!existing) {
+      throw new Error("Booking mentoring tidak ditemukan.");
+    }
+
+    if (existing.status !== "PENDING") {
+      throw new Error("Hanya booking dengan status PENDING yang dapat ditolak.");
+    }
+
+    const updated = await tx.mentoringBooking.update({
+      where: { id: bookingId },
+      data: {
+        status: "REJECTED",
+        rejectionReason: reason,
+      },
+    });
+
+    if (existing.scheduleId) {
+      await tx.mentorSchedule.update({
+        where: { id: existing.scheduleId },
+        data: { isBooked: false },
+      });
+    }
+
+    return updated;
   });
 
   revalidatePath("/dashboard/tutor/bookings");
+  revalidatePath("/dashboard/tutor/schedules");
+  revalidatePath("/dashboard/learner/mentoring");
   return booking;
 }
 

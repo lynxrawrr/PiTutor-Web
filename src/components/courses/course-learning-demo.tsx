@@ -28,8 +28,18 @@ import { getVideoEmbedUrl } from "@/lib/utils/video";
 export function CourseLearningDemo({ course }: { course: CourseDto }) {
   const [snapshot, send] = useMachine(courseLearningMachine);
   const lessons = course.lessons;
-  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(
-    lessons.filter((lesson) => lesson.completed).map((lesson) => lesson.id),
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() =>
+    Array.from(
+      new Set(
+        lessons.filter((lesson) => lesson.completed).map((lesson) => lesson.id),
+      ),
+    ),
+  );
+  const [isEnrollmentCompleted, setIsEnrollmentCompleted] = useState<boolean>(
+    () =>
+      lessons.length > 0 &&
+      (course.progress === 100 ||
+        lessons.every((lesson) => Boolean(lesson.completed))),
   );
 
   // Rating State
@@ -70,12 +80,19 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
     lessons.find((lesson) => lesson.id === snapshot.context.selectedLessonId) ??
     lessons[0];
 
-  const activeLessonIndex = lessons.findIndex(
-    (lesson) => lesson.id === activeLesson.id,
-  );
-  const embedUrl = activeLesson.embedUrl ?? getVideoEmbedUrl(activeLesson.videoUrl);
-  const isCompleted = completedLessonIds.includes(activeLesson.id);
-  const progress = Math.round((completedLessonIds.length / lessons.length) * 100);
+  const activeLessonIndex = activeLesson
+    ? lessons.findIndex((lesson) => lesson.id === activeLesson.id)
+    : -1;
+  const embedUrl = activeLesson
+    ? activeLesson.embedUrl ?? getVideoEmbedUrl(activeLesson.videoUrl)
+    : null;
+  const isCompleted = activeLesson
+    ? completedLessonIds.includes(activeLesson.id)
+    : false;
+  const progress =
+    lessons.length === 0
+      ? 0
+      : Math.round((completedLessonIds.length / lessons.length) * 100);
 
   const lessonStateLabel = useMemo(() => {
     if (snapshot.matches("loadingVideo")) {
@@ -110,31 +127,49 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
   }
 
   async function markComplete() {
+    if (!activeLesson || !course.enrollmentId) {
+      toast.error("Enrollment tidak ditemukan.");
+      return;
+    }
+
     send({ type: "MARK_COMPLETE" });
 
     try {
-      await markLessonComplete({
-        enrollmentId: course.enrollmentId!,
+      const updatedEnrollment = await markLessonComplete({
+        enrollmentId: course.enrollmentId,
         lessonId: activeLesson.id,
       });
 
-      const nextCompletedIds = [...completedLessonIds, activeLesson.id];
+      const nextCompletedIds = Array.from(
+        new Set([...completedLessonIds, activeLesson.id]),
+      );
       setCompletedLessonIds(nextCompletedIds);
       toast.success("Materi selesai!");
 
-      if (nextCompletedIds.length === lessons.length) {
+      if (updatedEnrollment.status === "COMPLETED") {
+        setIsEnrollmentCompleted(true);
         send({ type: "COURSE_COMPLETED" });
         toast.success("Selamat! Course selesai.");
       } else {
         send({ type: "SAVE_SUCCESS" });
       }
-    } catch (caughtError) {
+    } catch {
       toast.error("Gagal menyimpan progress.");
       send({ type: "SAVE_FAILED", error: "Gagal simpan" });
     }
   }
 
   async function handleRatingSubmit() {
+    if (!course.enrollmentId) {
+      toast.error("Enrollment tidak ditemukan.");
+      return;
+    }
+
+    if (!isEnrollmentCompleted) {
+      toast.error("Selesaikan semua materi terlebih dahulu sebelum memberi rating.");
+      return;
+    }
+
     if (rating === 0) {
       toast.error("Pilih rating terlebih dahulu.");
       return;
@@ -144,7 +179,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
 
     try {
       await submitCourseRating({
-        enrollmentId: course.enrollmentId!,
+        enrollmentId: course.enrollmentId,
         rating,
         review,
       });
@@ -158,6 +193,29 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
       toast.error(message);
       send({ type: "RATING_FAILED", error: message });
     }
+  }
+
+  if (lessons.length === 0 || !activeLesson) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+        <Card className="w-full max-w-lg p-8 text-center">
+          <h1 className="text-2xl font-black text-slate-950">{course.title}</h1>
+          <p className="mt-3 text-sm font-medium text-slate-500">
+            Course ini belum memiliki materi pembelajaran. Silakan cek kembali
+            setelah tutor menambahkan lesson.
+          </p>
+          <div className="mt-6 flex justify-center">
+            <Link
+              href={`/dashboard/learner/courses/${course.slug}`}
+              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-600"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Kembali ke Detail Course
+            </Link>
+          </div>
+        </Card>
+      </div>
+    );
   }
 
   if (
@@ -297,7 +355,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
             </h2>
           </div>
             <div className="flex items-center gap-3">
-              {progress === 100 && (
+              {isEnrollmentCompleted && (
                 <Button
                   variant="secondary"
                   className="h-12 rounded-2xl px-6 font-black border-slate-200"
@@ -355,16 +413,26 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
                   Resources
                 </p>
                 <div className="mt-4 space-y-3">
-                  <a
-                    href={activeLesson.moduleUrl || "#"}
-                    className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 transition hover:bg-slate-100"
-                    target="_blank"
-                  >
-                    <FileText className="size-6 text-blue-600" />
-                    <span className="text-sm font-black text-slate-900">
-                      Modul Pembelajaran
-                    </span>
-                  </a>
+                  {activeLesson.moduleUrl ? (
+                    <a
+                      href={activeLesson.moduleUrl}
+                      className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 transition hover:bg-slate-100"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <FileText className="size-6 text-blue-600" aria-hidden="true" />
+                      <span className="text-sm font-black text-slate-900">
+                        Modul Pembelajaran
+                      </span>
+                    </a>
+                  ) : (
+                    <div className="flex items-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-4 text-slate-400">
+                      <FileText className="size-5 shrink-0" aria-hidden="true" />
+                      <span className="text-xs font-semibold">
+                        Belum ada modul PDF untuk materi ini.
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </aside>
