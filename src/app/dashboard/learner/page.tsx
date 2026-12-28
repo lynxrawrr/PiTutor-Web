@@ -1,6 +1,5 @@
 import {
   ArrowUpRight,
-  BookOpen,
   CheckCircle2,
   Clock3,
   PlayCircle,
@@ -13,7 +12,7 @@ import * as motion from "framer-motion/client";
 
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { requireUser } from "@/lib/auth";
@@ -75,17 +74,13 @@ export default async function LearnerDashboardPage() {
               className={buttonVariants({
                 size: "lg",
                 className:
-                  "rounded-2xl border-white/20 bg-white/10 font-bold text-white backdrop-blur-sm hover:bg-white/20",
+                  "rounded-2xl border-white/20 bg-white/15 font-bold text-white hover:bg-white/25",
               })}
             >
               Cari Mentor Baru
             </Link>
           </div>
         </div>
-        
-        {/* Decorative elements */}
-        <div className="absolute -right-16 -top-16 size-80 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -bottom-20 right-1/4 size-60 rounded-full bg-blue-400/20 blur-3xl" />
       </motion.section>
 
       <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">

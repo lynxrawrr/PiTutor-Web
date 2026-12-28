@@ -21,8 +21,8 @@ export function PitutorLogo({ className, compact = false, white = false }: Pitut
       </div>
       {!compact ? (
         <span className={cn(
-          "text-2xl font-black tracking-tight",
-          white ? "text-white" : "text-slate-900"
+          "text-xl font-bold tracking-tight",
+          white ? "text-white" : "text-[var(--text-primary)]"
         )}>
           Pitutor
         </span>

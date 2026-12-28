@@ -33,7 +33,7 @@ export function EnrollCourseButton({
       toast.success("Berhasil mendaftar kursus!");
       router.push(`/dashboard/learner/courses/${slug}/learn`);
       router.refresh();
-    } catch (error) {
+    } catch {
       toast.error("Gagal mendaftar kursus.");
     } finally {
       setPending(false);

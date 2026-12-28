@@ -33,7 +33,7 @@ export function CourseReviewActions({
       }
 
       router.refresh();
-    } catch (error) {
+    } catch {
       toast.error("Gagal melakukan aksi review.");
     } finally {
       setPendingAction(null);

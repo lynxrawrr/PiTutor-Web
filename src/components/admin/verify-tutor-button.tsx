@@ -25,7 +25,7 @@ export function VerifyTutorButton({
       await verifyTutor(tutorId);
       toast.success("Tutor berhasil diverifikasi!");
       router.refresh();
-    } catch (error) {
+    } catch {
       toast.error("Gagal memverifikasi tutor.");
     } finally {
       setPending(false);

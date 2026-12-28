@@ -1,4 +1,4 @@
-import { Clock, ArrowLeft } from "lucide-react";
+import { Clock } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -25,7 +25,7 @@ export default async function TutorPendingPage() {
     <div className="flex min-h-[80vh] items-center justify-center p-6">
       <Card className="w-full max-w-2xl overflow-hidden border-none p-0 shadow-2xl shadow-blue-600/5">
         <div className="bg-gradient-to-br from-amber-500 to-orange-600 p-12 text-center text-white">
-          <div className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner ring-1 ring-white/30">
+          <div className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-white/20 shadow-inner ring-1 ring-white/30">
             <Clock className="size-10 text-white" aria-hidden="true" />
           </div>
           <h1 className="mt-8 text-3xl font-black tracking-tight leading-tight">

@@ -2,7 +2,6 @@ import { User, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { ProfileForm } from "@/components/dashboard/profile-form";
 import { requireUser } from "@/lib/auth";
-import { buttonVariants } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
 
 export default async function SettingsPage() {

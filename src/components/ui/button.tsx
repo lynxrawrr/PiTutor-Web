@@ -4,23 +4,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-2xl text-sm font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-60",
+  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "bg-blue-600 text-white shadow-lg shadow-blue-600/20 hover:bg-blue-700",
+          "bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]",
         secondary:
-          "bg-white text-slate-900 ring-1 ring-slate-200 hover:bg-slate-50",
-        ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
+          "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]",
+        ghost:
+          "text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]",
         purple:
-          "bg-purple-600 text-white shadow-lg shadow-purple-600/20 hover:bg-purple-700",
-        dark: "bg-slate-950 text-white hover:bg-slate-800",
+          "bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[var(--accent-hover)]",
+        dark: "bg-[var(--text-primary)] text-[var(--canvas)] hover:opacity-90",
       },
       size: {
-        default: "h-11 px-5",
-        sm: "h-9 px-4",
-        lg: "h-12 px-7 text-base",
+        default: "h-11 px-4",
+        sm: "h-9 px-3.5 text-xs",
+        lg: "h-12 px-6 text-base",
         icon: "size-10",
       },
     },

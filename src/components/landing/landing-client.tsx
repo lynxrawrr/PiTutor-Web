@@ -78,7 +78,7 @@ export default function LandingClient({ featuredCourses }: { featuredCourses: Co
         className={cn(
           "fixed top-0 left-0 right-0 z-50 w-full transition-all duration-500 ease-in-out border-b",
           scrolled 
-            ? "border-slate-100 bg-white/80 backdrop-blur-xl py-4 shadow-sm" 
+            ? "border-slate-100 bg-white/95 py-4 shadow-sm" 
             : "border-transparent bg-transparent py-6"
         )}
       >
@@ -146,9 +146,6 @@ export default function LandingClient({ featuredCourses }: { featuredCourses: Co
             />
             <div className="absolute inset-0 bg-gradient-to-b from-white via-white/30 to-white" />
           </div>
-
-          <div className="absolute -top-24 -left-24 size-[700px] rounded-full bg-blue-400/15 blur-[120px]" />
-          <div className="absolute bottom-0 right-0 size-[600px] rounded-full bg-purple-400/15 blur-[100px]" />
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-5xl px-6 text-center">
@@ -249,7 +246,7 @@ export default function LandingClient({ featuredCourses }: { featuredCourses: Co
               <p className="text-slate-500 font-medium mt-2">Katalog materi terbaik pilihan mahasiswa.</p>
             </div>
             <Link 
-              href="/dashboard/learner/courses" 
+              href="/courses" 
               className="group flex items-center gap-2 text-blue-600 font-bold hover:text-purple-600 transition-all"
             >
               Lihat Semua Katalog <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
@@ -275,7 +272,7 @@ export default function LandingClient({ featuredCourses }: { featuredCourses: Co
                       className="object-cover transition duration-500 group-hover:scale-105"
                     />
                     <div className="absolute left-4 top-4">
-                      <Badge className="bg-white/90 backdrop-blur-md text-blue-600 border-slate-100 font-bold text-[9px] px-2 py-1 shadow-sm uppercase tracking-wider">
+                      <Badge className="bg-white/95 text-blue-600 border-slate-100 font-bold text-[9px] px-2 py-1 shadow-sm uppercase tracking-wider">
                         {c.category}
                       </Badge>
                     </div>
@@ -296,7 +293,7 @@ export default function LandingClient({ featuredCourses }: { featuredCourses: Co
                     <div className="flex items-center justify-between border-t border-slate-50 pt-6">
                       <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{c.lessons.length} Materi</span>
                       <Link
-                        href={`/dashboard/learner/courses/${c.slug}`}
+                        href="/courses"
                         className="text-sm font-black text-blue-600 flex items-center gap-1 hover:text-purple-600 transition-colors"
                       >
                         Buka <ArrowRight className="size-4" />
@@ -344,14 +341,9 @@ export default function LandingClient({ featuredCourses }: { featuredCourses: Co
           </div>
           
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-10 border-t border-slate-100">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-[0.2em]">
               {`© ${new Date().getFullYear()} Pitutor • Built with passion for students.`}
             </p>
-            <div className="flex gap-8 text-[10px] font-black uppercase tracking-widest text-slate-300">
-              <Link href="#" className="hover:text-blue-600 transition">Privacy</Link>
-              <Link href="#" className="hover:text-blue-600 transition">Terms</Link>
-              <Link href="#" className="hover:text-blue-600 transition">Security</Link>
-            </div>
           </div>
         </div>
       </footer>

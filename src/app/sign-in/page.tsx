@@ -19,10 +19,6 @@ export default async function SignInPage() {
       <div className="mx-auto flex min-h-screen max-w-7xl flex-col lg:flex-row">
         {/* Left Side: Branding - Top Aligned */}
         <section className="relative hidden flex-1 flex-col bg-white p-12 lg:flex xl:p-20">
-          {/* Background Decorative Elements */}
-          <div className="absolute -left-24 -top-24 size-[600px] rounded-full bg-blue-600/5 blur-[120px]" />
-          <div className="absolute bottom-0 right-0 size-[400px] rounded-full bg-purple-600/5 blur-[100px]" />
-          
           <div className="relative z-10 flex flex-col h-full">
             <div className="mb-12">
               <Link 

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Loader2, Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";

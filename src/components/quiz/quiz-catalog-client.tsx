@@ -23,10 +23,10 @@ export function QuizCatalogClient() {
   const [search, setSearch] = useState("");
   const { data: response, isLoading, isError } = useQuizzes();
   
-  const quizzes = response?.data ?? [];
   const totalPoints = response?.totalPoints ?? 0;
 
   const groupedQuizzes = useMemo(() => {
+    const quizzes = response?.data ?? [];
     const normalizedSearch = search.toLowerCase();
     const filtered = quizzes.filter((quiz) =>
       `${quiz.title} ${quiz.category} ${quiz.description}`
@@ -42,7 +42,7 @@ export function QuizCatalogClient() {
       groups[quiz.category].push(quiz);
     }
     return Object.entries(groups);
-  }, [quizzes, search]);
+  }, [response?.data, search]);
 
   return (
     <div className="space-y-8">

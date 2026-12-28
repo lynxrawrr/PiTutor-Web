@@ -18,9 +18,6 @@ export default async function SignUpPage() {
     <main className="min-h-screen w-full bg-white font-sans">
       <div className="mx-auto flex min-h-screen max-w-7xl flex-col lg:flex-row">
         <section className="relative hidden flex-1 flex-col bg-white p-12 lg:flex xl:p-20">
-          <div className="absolute -right-24 -top-24 size-[600px] rounded-full bg-emerald-600/5 blur-[120px]" />
-          <div className="absolute bottom-0 left-0 size-[400px] rounded-full bg-blue-600/5 blur-[100px]" />
-
           <div className="relative z-10 flex h-full flex-col">
             <div className="mb-12">
               <Link

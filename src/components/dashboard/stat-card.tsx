@@ -11,12 +11,20 @@ type StatCardProps = {
   tone?: "blue" | "green" | "orange" | "purple" | "cyan";
 };
 
-const toneClasses = {
-  blue: "bg-blue-50 text-blue-600",
-  green: "bg-emerald-50 text-emerald-600",
-  orange: "bg-orange-50 text-orange-600",
-  purple: "bg-purple-50 text-purple-600",
-  cyan: "bg-cyan-50 text-cyan-600",
+const iconToneClasses = {
+  blue: "bg-[var(--accent-subtle)] text-[var(--accent)]",
+  green: "bg-[var(--success-subtle)] text-[var(--success)]",
+  orange: "bg-[var(--warning-subtle)] text-[var(--warning)]",
+  purple: "bg-[var(--surface-subtle)] text-[var(--text-primary)]",
+  cyan: "bg-[var(--accent-subtle)] text-[var(--accent)]",
+};
+
+const helperToneClasses = {
+  blue: "text-[var(--accent)]",
+  green: "text-[var(--success)]",
+  orange: "text-[var(--warning)]",
+  purple: "text-[var(--text-secondary)]",
+  cyan: "text-[var(--accent)]",
 };
 
 export function StatCard({
@@ -27,20 +35,22 @@ export function StatCard({
   tone = "blue",
 }: StatCardProps) {
   return (
-    <Card className="p-6">
+    <Card className="p-5">
       <div
         className={cn(
-          "mb-5 flex size-12 items-center justify-center rounded-2xl shadow-sm",
-          toneClasses[tone],
+          "mb-4 flex size-10 items-center justify-center rounded-lg",
+          iconToneClasses[tone],
         )}
       >
-        <Icon className="size-6" aria-hidden="true" />
+        <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
       </div>
-      <p className="text-4xl font-black tracking-normal text-slate-950">
+      <p className="font-mono text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
         {value}
       </p>
-      <p className="mt-1 font-bold text-slate-500">{label}</p>
-      <p className={cn("mt-2 text-sm font-semibold", toneClasses[tone])}>
+      <p className="mt-1 text-sm font-medium text-[var(--text-secondary)]">
+        {label}
+      </p>
+      <p className={cn("mt-2 text-xs font-medium", helperToneClasses[tone])}>
         {helper}
       </p>
     </Card>

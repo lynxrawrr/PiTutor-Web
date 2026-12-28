@@ -47,7 +47,7 @@ export function BookingActions({
       }
 
       router.refresh();
-    } catch (error) {
+    } catch {
       toast.error("Gagal melakukan aksi.");
     } finally {
       setPendingAction(null);

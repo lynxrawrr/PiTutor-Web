@@ -225,17 +225,12 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
   ) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4 md:p-8 selection:bg-blue-100">
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-24 -left-24 size-[600px] rounded-full bg-blue-400/5 blur-[100px]" />
-          <div className="absolute bottom-0 right-0 size-[500px] rounded-full bg-purple-400/5 blur-[80px]" />
-        </div>
-
         <Card className="relative z-10 w-full max-w-3xl overflow-hidden border-none shadow-2xl shadow-blue-600/10 rounded-[2.5rem]">
           <div className="bg-gradient-to-br from-blue-600 to-purple-700 p-10 text-center text-white">
             <motion.div
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner ring-1 ring-white/30"
+              className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-white/20 shadow-inner ring-1 ring-white/30"
             >
               <Trophy className="size-10 text-white" aria-hidden="true" />
             </motion.div>
