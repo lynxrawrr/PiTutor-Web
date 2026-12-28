@@ -26,9 +26,9 @@ export default async function EditLessonPage({
     <div className="space-y-6">
       <Link
         href={`/dashboard/tutor/courses/${courseId}`}
-        className="inline-flex items-center gap-2 font-bold text-slate-500 hover:text-slate-950 transition-colors"
+        className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
         Kembali ke Detail Course
       </Link>
 

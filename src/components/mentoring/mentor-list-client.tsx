@@ -1,7 +1,8 @@
 "use client";
 
-import { Clock3, Search, Star } from "lucide-react";
+import { CalendarDays, Search, Star } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { EmptyState } from "@/components/common/empty-state";
@@ -29,40 +30,40 @@ export function MentorListClient() {
   }, [mentors, search]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <LearnerBookingsPanel />
 
-      <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <h1 className="text-4xl font-black tracking-normal text-slate-950">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Cari Mentor
           </h1>
-          <p className="mt-3 text-lg text-slate-500">
-            Pilih mentor terbaik untuk sesi konsultasi 1-on-1 mu.
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Pilih tutor terverifikasi untuk sesi diskusi 1-on-1.
           </p>
         </div>
         <PageToolbar
           searchValue={search}
           onSearchChange={setSearch}
-          searchPlaceholder="Nama mentor, matkul..."
+          searchPlaceholder="Nama mentor, keahlian, atau mata kuliah..."
         />
       </div>
 
       {isError ? <ErrorState message="Data mentor gagal dimuat." /> : null}
 
       {isLoading ? (
-        <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
+        <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <Card key={index} className="p-6">
+            <Card key={index} className="p-5">
               <div className="flex gap-4">
-                <Skeleton className="size-24" />
-                <div className="flex-1 space-y-3">
-                  <Skeleton className="h-6 w-3/5" />
-                  <Skeleton className="h-6 w-4/5" />
-                  <Skeleton className="h-5 w-1/3" />
+                <Skeleton className="size-16 rounded-xl" />
+                <div className="flex-1 space-y-2.5">
+                  <Skeleton className="h-5 w-3/5" />
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="h-4 w-1/3" />
                 </div>
               </div>
-              <Skeleton className="mt-6 h-16 w-full" />
+              <Skeleton className="mt-5 h-14 w-full" />
             </Card>
           ))}
         </section>
@@ -72,70 +73,109 @@ export function MentorListClient() {
         <EmptyState
           icon={Search}
           title="Mentor tidak ditemukan"
-          description="Coba cari nama, skill, atau mata kuliah lain."
+          description="Coba kata kunci nama, bidang keahlian, atau mata kuliah lain."
         />
       ) : null}
 
       {!isLoading && filteredMentors.length > 0 ? (
-        <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-3">
-          {filteredMentors.map((mentor) => (
-            <Card key={mentor.id} className="p-6">
-              <div className="flex gap-4">
-                <Image
-                  className="size-24 rounded-2xl object-cover ring-4 ring-slate-100 bg-slate-50"
-                  src={mentor.avatarUrl}
-                  alt={mentor.name}
-                  width={96}
-                  height={96}
-                />
-                <div>
-                  <h2 className="text-xl font-black text-slate-950">
-                    {mentor.name}
-                  </h2>
-                  <Badge variant="purple" className="mt-2">
-                    {mentor.headline}
-                  </Badge>
-                  <div className="mt-3 flex items-center gap-1 text-sm">
-                    <Star
-                      className="size-5 fill-amber-400 text-amber-400"
-                      aria-hidden="true"
+        <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {filteredMentors.map((mentor) => {
+            const hasRating = mentor.rating > 0 && mentor.totalSessions > 0;
+
+            return (
+              <Card key={mentor.id} className="flex flex-col p-5">
+                <div className="flex items-start gap-4">
+                  {mentor.avatarUrl ? (
+                    <Image
+                      className="size-16 shrink-0 rounded-xl border border-[var(--border)] object-cover"
+                      src={mentor.avatarUrl}
+                      alt={mentor.name}
+                      width={64}
+                      height={64}
                     />
-                    <span className="font-black text-slate-900">
-                      {mentor.rating.toFixed(1)}
-                    </span>
-                    <span className="text-slate-400">
-                      ({mentor.totalSessions} sesi)
-                    </span>
+                  ) : (
+                    <div className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--accent-subtle)] text-xl font-semibold text-[var(--accent)]">
+                      {mentor.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-base font-semibold text-[var(--text-primary)]">
+                      {mentor.name}
+                    </h2>
+                    <p className="mt-0.5 line-clamp-1 text-xs font-medium text-[var(--accent)]">
+                      {mentor.headline}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)] tabular-nums">
+                      {hasRating ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Star
+                            className="size-3.5 fill-[var(--warning)] text-[var(--warning)]"
+                            aria-hidden="true"
+                          />
+                          {mentor.rating.toFixed(1)} ({mentor.totalSessions})
+                        </span>
+                      ) : (
+                        <span className="font-sans text-xs font-medium text-[var(--text-secondary)]">
+                          Belum ada ulasan
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <CalendarDays
+                          className="size-3.5 text-[var(--accent)]"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        {mentor.schedules.length} slot
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <p className="mt-6 line-clamp-3 min-h-16 text-slate-600 italic leading-7">
-                &quot;{mentor.bio}&quot;
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {mentor.expertise.map((skill) => (
-                  <Badge key={skill} variant="slate">
-                    {skill}
-                  </Badge>
-                ))}
-              </div>
-              <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
-                <p className="text-2xl font-black text-slate-950">
-                  Rp {Math.round(mentor.hourlyRate / 1000)}rb{" "}
-                  <span className="text-sm font-semibold text-slate-500">
-                    / jam
-                  </span>
+
+                <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {mentor.bio}
                 </p>
-                <a
-                  href={`/dashboard/learner/mentoring/${mentor.id}`}
-                  className={buttonVariants({ variant: "purple" })}
-                >
-                  <Clock3 className="size-4" aria-hidden="true" />
-                  Booking Sesi
-                </a>
-              </div>
-            </Card>
-          ))}
+
+                {mentor.expertise.length > 0 ? (
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {mentor.expertise.map((skill) => (
+                      <Badge key={skill} variant="slate">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : null}
+
+                <div className="mt-auto pt-5">
+                  <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+                    <p className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+                      {mentor.hourlyRate > 0 ? (
+                        <>
+                          Rp {Math.round(mentor.hourlyRate / 1000)}rb
+                          <span className="font-sans text-xs font-normal text-[var(--text-secondary)]">
+                            {" "}
+                            / jam
+                          </span>
+                        </>
+                      ) : (
+                        <span className="font-sans text-sm font-semibold text-[var(--success)]">
+                          Gratis
+                        </span>
+                      )}
+                    </p>
+                    <Link
+                      href={`/dashboard/learner/mentoring/${mentor.id}`}
+                      className={buttonVariants({
+                        variant: "secondary",
+                        size: "sm",
+                      })}
+                    >
+                      Lihat & Booking
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
         </section>
       ) : null}
     </div>

@@ -63,7 +63,8 @@ Gunakan teks gelap di latar terang (atau teks terang di latar gelap) agar selalu
 
 ## 3. Typography
 - **Heading & UI:** `Plus Jakarta Sans` (weight 400, 500, 600, 700) untuk keterbacaan tegas dan bersih di hero, kartu katalog, maupun dashboard. Tidak menggunakan aksen serif miring di hero.
-- **Data, Jam Mentoring, Durasi Video, Skor Kuis:** `JetBrains Mono` dengan `tabular-nums` agar angka sejajar rapi di tabel, timer, metadata lesson, dan daftar jadwal.
+- **Angka, Metadata, Durasi Video, Progres & Jadwal:** gunakan `Plus Jakarta Sans` (`font-sans tabular-nums`) agar tetap mudah dibaca dan sejajar rapi tanpa kesan "font ngoding".
+- **Monospace (`JetBrains Mono`):** dibatasi hanya untuk elemen teknis khusus seperti timer hitung mundur kuis aktif atau potongan kode.
 - **Iconography:** Lucide Icons dengan `strokeWidth={1.75}` dan ukuran konsisten (`16px` inline, `18px-20px` navigasi).
 
 ---

@@ -12,10 +12,18 @@ export function EmptyState({
   description: string;
 }) {
   return (
-    <Card className="p-8 text-center">
-      <Icon className="mx-auto size-10 text-slate-300" />
-      <h2 className="mt-4 text-xl font-black text-slate-950">{title}</h2>
-      <p className="mt-2 text-slate-500">{description}</p>
+    <Card className="border-dashed p-8 text-center">
+      <Icon
+        className="mx-auto size-8 text-[var(--text-secondary)]"
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+      <h2 className="mt-4 text-lg font-semibold text-[var(--text-primary)]">
+        {title}
+      </h2>
+      <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+        {description}
+      </p>
     </Card>
   );
 }

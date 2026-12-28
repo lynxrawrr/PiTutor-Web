@@ -42,7 +42,7 @@ export function OnboardingRoleCards() {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Gagal menyimpan role.";
-      toast.error(message);
+      toast.error(message, { id: "auth-toast" });
       setSubmittingRole(null);
     }
   }

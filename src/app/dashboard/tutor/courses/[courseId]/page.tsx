@@ -1,12 +1,12 @@
 import { ArrowLeft, BookOpen, Clock3, Edit3, Plus } from "lucide-react";
 import Link from "next/link";
 
-import { VideoEmbedPlayer } from "@/components/video/video-embed-player";
+import { CourseReviewActions } from "@/components/admin/course-review-actions";
+import { LessonActions } from "@/components/tutor/lesson-actions";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { LessonActions } from "@/components/tutor/lesson-actions";
-import { CourseReviewActions } from "@/components/admin/course-review-actions";
+import { VideoEmbedPlayer } from "@/components/video/video-embed-player";
 import { requireRole, requireUser } from "@/lib/auth";
 import { getCourseDetail } from "@/lib/queries/course.queries";
 import { formatStatus } from "@/lib/utils";
@@ -24,15 +24,20 @@ export default async function TutorCoursePreviewPage({
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href={user.role === "ADMIN" ? "/dashboard/admin/courses" : "/dashboard/tutor/courses"}
-          className="inline-flex items-center gap-2 font-bold text-slate-500 hover:text-slate-950 transition-colors"
+          href={
+            user.role === "ADMIN"
+              ? "/dashboard/admin/courses"
+              : "/dashboard/tutor/courses"
+          }
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
           Kembali ke {user.role === "ADMIN" ? "Course Review" : "My Courses"}
         </Link>
-        <div className="flex items-center gap-3">
+
+        <div className="flex flex-wrap items-center gap-2">
           {user.role === "ADMIN" && (
             <CourseReviewActions
               courseId={course.id}
@@ -41,55 +46,65 @@ export default async function TutorCoursePreviewPage({
           )}
           <Link
             href={`/dashboard/tutor/courses/${course.id}/edit`}
-            className={buttonVariants({ variant: "secondary", className: "rounded-2xl" })}
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
           >
-            <Edit3 className="size-4" />
+            <Edit3 className="size-4" strokeWidth={1.75} aria-hidden="true" />
             Edit Course
           </Link>
         </div>
       </div>
 
-      <section className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="space-y-5">
+      <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="space-y-4">
           <Badge
             variant={
               course.status === "PUBLISHED"
                 ? "green"
                 : course.status === "WAITING_REVIEW"
                   ? "orange"
-                  : "slate"
+                  : course.status === "REJECTED"
+                    ? "red"
+                    : "slate"
             }
           >
             {formatStatus(course.status)}
           </Badge>
-          <h1 className="text-4xl font-black text-slate-950 leading-tight">{course.title}</h1>
-          <p className="max-w-3xl text-lg leading-relaxed text-slate-500 font-medium">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            {course.title}
+          </h1>
+          <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
             {course.description}
           </p>
-          <div className="flex flex-wrap gap-5 text-sm font-black text-slate-500">
-            <span className="inline-flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl">
-              <BookOpen className="size-5 text-blue-600" aria-hidden="true" />
-              {course.lessons.length} Materi
+          <div className="flex flex-wrap gap-3 text-xs text-[var(--text-secondary)] tabular-nums">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5">
+              <BookOpen
+                className="size-4 text-[var(--accent)]"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              {course.lessons.length} materi
             </span>
-            <span className="inline-flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl">
-              <Clock3 className="size-5 text-purple-600" aria-hidden="true" />
-              {course.duration} Jam Estimasi
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5">
+              <Clock3 className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              {course.duration} jam estimasi
             </span>
           </div>
-          <Link
-            href={`/dashboard/tutor/courses/${course.id}/lessons/new`}
-            className={buttonVariants({ size: "lg", className: "rounded-2xl shadow-xl shadow-blue-600/20" })}
-          >
-            <Plus className="size-5" />
-            Tambah Materi Baru
-          </Link>
+          <div className="pt-2">
+            <Link
+              href={`/dashboard/tutor/courses/${course.id}/lessons/new`}
+              className={buttonVariants()}
+            >
+              <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              Tambah Materi Baru
+            </Link>
+          </div>
         </div>
 
-        <Card className="p-6 border-slate-100 shadow-lg shadow-slate-200/50">
-          <p className="text-xs font-black uppercase tracking-widest text-blue-600">
-            Preview Video Pertama
+        <Card className="p-5">
+          <p className="text-xs font-semibold text-[var(--text-secondary)]">
+            Pratinjau Video Pertama
           </p>
-          <div className="mt-5 overflow-hidden rounded-2xl ring-1 ring-slate-100">
+          <div className="mt-3">
             <VideoEmbedPlayer
               title={firstLesson?.title ?? course.title}
               embedUrl={firstLesson?.embedUrl ?? null}
@@ -99,39 +114,46 @@ export default async function TutorCoursePreviewPage({
       </section>
 
       <section>
-        <h2 className="mb-6 text-2xl font-black text-slate-950">
-          Kurikulum Kursus
+        <h2 className="mb-4 text-lg font-bold text-[var(--text-primary)]">
+          Kurikulum Course
         </h2>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {course.lessons.map((lesson) => (
-            <Card key={lesson.id} className="p-6 hover:shadow-md transition-shadow group">
-              <div className="flex items-start justify-between">
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-black text-blue-600 uppercase tracking-widest">
-                    Bagian {lesson.order}
-                  </p>
-                  <h3 className="mt-2 text-xl font-black text-slate-950 line-clamp-1">
-                    {lesson.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-500 font-medium line-clamp-2">
-                    {lesson.description}
-                  </p>
+        {course.lessons.length > 0 ? (
+          <div className="grid gap-4 lg:grid-cols-2">
+            {course.lessons.map((lesson) => (
+              <Card key={lesson.id} className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-[var(--accent)] tabular-nums">
+                      Bagian {String(lesson.order).padStart(2, "0")}
+                    </p>
+                    <h3 className="mt-1 line-clamp-1 text-base font-semibold text-[var(--text-primary)]">
+                      {lesson.title}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {lesson.description}
+                    </p>
+                  </div>
+                  <LessonActions lessonId={lesson.id} courseSlug={course.id} />
                 </div>
-                <LessonActions lessonId={lesson.id} courseSlug={course.id} />
-              </div>
-              <div className="mt-5 flex items-center gap-3 border-t border-slate-50 pt-4">
-                <span className="text-xs font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-lg">
-                  {lesson.duration} Menit
-                </span>
-                {lesson.videoUrl && (
-                  <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">
-                    Video Ready
+                <div className="mt-4 flex items-center gap-3 border-t border-[var(--border)] pt-3">
+                  <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-1 text-xs text-[var(--text-secondary)] tabular-nums">
+                    {lesson.duration} menit
                   </span>
-                )}
-              </div>
-            </Card>
-          ))}
-        </div>
+                  {lesson.videoUrl ? (
+                    <Badge variant="green">Video siap</Badge>
+                  ) : (
+                    <Badge variant="orange">Tanpa video</Badge>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card className="border-dashed p-8 text-center text-sm text-[var(--text-secondary)]">
+            Belum ada materi di course ini. Klik &quot;Tambah Materi Baru&quot;
+            untuk mulai menyusun silabus.
+          </Card>
+        )}
       </section>
     </div>
   );

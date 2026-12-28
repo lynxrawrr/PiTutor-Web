@@ -88,7 +88,7 @@ export function BookingFlow({ mentor }: { mentor: MentorDto }) {
               </span>
             </p>
           </div>
-          <Badge className="font-mono tabular-nums">{durationLabel}</Badge>
+          <Badge className="tabular-nums">{durationLabel}</Badge>
         </div>
 
         {snapshot.matches("selectingSchedule") ? (
@@ -120,14 +120,14 @@ export function BookingFlow({ mentor }: { mentor: MentorDto }) {
                       <span className="text-xs font-semibold text-[var(--text-secondary)]">
                         {slot.day}
                       </span>
-                      <span className="font-mono text-[11px] font-medium text-[var(--accent)] tabular-nums">
+                      <span className="text-[11px] font-medium text-[var(--accent)] tabular-nums">
                         {slot.durationMinutes}m
                       </span>
                     </div>
                     <span className="mt-1 block text-sm font-semibold text-[var(--text-primary)]">
                       {slot.date}
                     </span>
-                    <span className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] tabular-nums">
                       <Clock3
                         className="size-3.5"
                         strokeWidth={1.75}
@@ -165,7 +165,7 @@ export function BookingFlow({ mentor }: { mentor: MentorDto }) {
             </div>
 
             {selectedSlot && (
-              <div className="flex items-center gap-2.5 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-subtle)] px-3.5 py-3 font-mono text-xs font-medium text-[var(--accent)] tabular-nums">
+              <div className="flex items-center gap-2.5 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-subtle)] px-3.5 py-3 text-xs font-medium text-[var(--accent)] tabular-nums">
                 <CalendarDays
                   className="size-4 shrink-0"
                   strokeWidth={1.75}

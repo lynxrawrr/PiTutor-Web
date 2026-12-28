@@ -60,7 +60,6 @@
   --color-accent-subtle: var(--accent-subtle);
   --color-accent-foreground: var(--accent-foreground);
   --font-sans: var(--font-plus-jakarta-sans);
-  --font-serif: var(--font-instrument-serif);
   --font-mono: var(--font-jetbrains-mono);
 }
 

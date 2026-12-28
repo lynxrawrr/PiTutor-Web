@@ -37,13 +37,13 @@ export function BookingActions({
           return;
         }
         await acceptBooking(bookingId, meetingUrl);
-        toast.success("Booking diterima!");
+        toast.success("Booking diterima.");
       } else if (action === "reject") {
         await rejectBooking(bookingId, "Jadwal mentor sudah penuh.");
         toast.info("Booking ditolak.");
       } else {
         await completeBooking(bookingId);
-        toast.success("Sesi selesai!");
+        toast.success("Sesi selesai.");
       }
 
       router.refresh();
@@ -57,15 +57,24 @@ export function BookingActions({
   return (
     <div className="flex flex-col gap-4">
       {status === "PENDING" && (
-        <input
-          type="url"
-          placeholder="Link Google Meet (https://...)"
-          className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none transition focus:border-purple-500 focus:bg-white"
-          value={meetingUrl}
-          onChange={(e) => setMeetingUrl(e.target.value)}
-        />
+        <div>
+          <label
+            htmlFor={`meeting-url-${bookingId}`}
+            className="block text-xs font-semibold text-[var(--text-primary)]"
+          >
+            Tautan Meeting (HTTPS)
+          </label>
+          <input
+            id={`meeting-url-${bookingId}`}
+            type="url"
+            placeholder="https://meet.google.com/..."
+            className="mt-1.5 h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent)]/20"
+            value={meetingUrl}
+            onChange={(e) => setMeetingUrl(e.target.value)}
+          />
+        </div>
       )}
-      <div className="flex gap-3">
+      <div className="flex gap-2.5">
         {status === "PENDING" ? (
           <>
             <Button
@@ -75,40 +84,63 @@ export function BookingActions({
               className="flex-1"
             >
               {pendingAction === "reject" ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Loader2
+                  className="size-4 animate-spin"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               ) : (
-                <XCircle className="size-4" />
+                <XCircle
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               )}
-              Reject
+              Tolak
             </Button>
             <Button
-              variant="purple"
               disabled={pendingAction !== null}
               onClick={() => runAction("accept")}
-              className="flex-1 shadow-lg shadow-purple-600/10"
+              className="flex-1"
             >
               {pendingAction === "accept" ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Loader2
+                  className="size-4 animate-spin"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               ) : (
-                <CheckCircle2 className="size-4" />
+                <CheckCircle2
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               )}
-              Accept
+              Terima
             </Button>
           </>
         ) : null}
 
         {status === "ACCEPTED" ? (
           <Button
-            className="w-full bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/10"
+            className="w-full"
             disabled={pendingAction !== null}
             onClick={() => runAction("complete")}
           >
             {pendingAction === "complete" ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2
+                className="size-4 animate-spin"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             ) : (
-              <CheckCircle2 className="size-4" />
+              <CheckCircle2
+                className="size-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             )}
-            Selesaikan Sesi
+            Tandai Sesi Selesai
           </Button>
         ) : null}
       </div>

@@ -245,7 +245,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
               Anda telah menyelesaikan{" "}
-              <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
+              <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                 {completedLessonIds.length}/{lessons.length}
               </span>{" "}
               materi pada{" "}
@@ -418,7 +418,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
             <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
               {course.title}
             </p>
-            <p className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+            <p className="text-xs text-[var(--text-secondary)] tabular-nums">
               {completedLessonIds.length}/{lessons.length} selesai ({progress}%)
             </p>
           </div>
@@ -455,7 +455,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <p className="font-mono text-xs text-[#A1A1AA]">
+                <p className="text-xs tabular-nums text-[#A1A1AA]">
                   Memuat video...
                 </p>
               </div>
@@ -503,7 +503,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge>{lessonStateLabel}</Badge>
-                  <span className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                  <span className="text-xs text-[var(--text-secondary)] tabular-nums">
                     Lesson {activeLessonIndex + 1} dari {lessons.length} ·{" "}
                     {activeLesson.duration} menit
                   </span>
@@ -621,7 +621,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
                 <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   Daftar Materi
                 </h2>
-                <span className="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">
+                <span className="text-xs font-semibold text-[var(--accent)] tabular-nums">
                   {completedLessonIds.length}/{lessons.length} selesai
                 </span>
               </div>
@@ -648,7 +648,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
                   >
                     <span
                       className={cn(
-                        "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-semibold tabular-nums",
+                        "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border text-xs font-semibold tabular-nums",
                         isActive
                           ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
                           : completed
@@ -678,7 +678,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
                       >
                         {lesson.title}
                       </p>
-                      <p className="mt-1 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                      <p className="mt-1 text-xs text-[var(--text-secondary)] tabular-nums">
                         {lesson.duration} menit
                       </p>
                     </div>

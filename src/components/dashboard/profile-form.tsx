@@ -22,11 +22,14 @@ type ProfileFormProps = {
   };
 };
 
+const inputClassName =
+  "mt-1.5 h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent)]/20";
+
 export function ProfileForm({ user }: ProfileFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
-  
+
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [password, setPassword] = useState("");
@@ -45,10 +48,10 @@ export function ProfileForm({ user }: ProfileFormProps) {
     try {
       const res = await fetch("/api/upload", { method: "POST", body: formData });
       if (!res.ok) throw new Error("Gagal mengupload foto.");
-      
+
       const { url } = await res.json();
       await updateAvatarUrl(url);
-      toast.success("Foto profil diperbarui!");
+      toast.success("Foto profil diperbarui.");
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal upload.");
@@ -74,7 +77,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
           headline: user.role === "TUTOR" ? headline : undefined,
           bio: user.role === "TUTOR" ? bio : undefined,
         });
-        toast.success("Profil berhasil diperbarui!");
+        toast.success("Profil berhasil diperbarui.");
         setPassword("");
         setConfirmPassword("");
         router.refresh();
@@ -85,11 +88,11 @@ export function ProfileForm({ user }: ProfileFormProps) {
   }
 
   return (
-    <div className="space-y-8">
-      <Card className="p-8 shadow-xl shadow-slate-200/50">
-        <div className="flex flex-col items-center gap-6 sm:flex-row">
-          <div className="relative group">
-            <div className="relative size-32 overflow-hidden rounded-3xl ring-4 ring-slate-100 shadow-inner">
+    <div className="space-y-6">
+      <Card className="p-6">
+        <div className="flex flex-col items-center gap-5 sm:flex-row">
+          <div className="relative">
+            <div className="relative size-24 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--accent-subtle)]">
               {user.avatarUrl ? (
                 <Image
                   src={user.avatarUrl}
@@ -98,118 +101,164 @@ export function ProfileForm({ user }: ProfileFormProps) {
                   className="object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 text-3xl font-black text-blue-600">
-                  {user.name.charAt(0)}
+                <div className="flex size-full items-center justify-center text-2xl font-bold text-[var(--accent)]">
+                  {user.name.charAt(0).toUpperCase()}
                 </div>
               )}
               {isUploading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                  <Loader2 className="size-8 animate-spin text-white" />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                  <Loader2
+                    className="size-6 animate-spin text-white"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </div>
               )}
             </div>
-            <label className="absolute -bottom-2 -right-2 flex size-10 cursor-pointer items-center justify-center rounded-2xl bg-blue-600 text-white shadow-xl transition hover:bg-blue-700 active:scale-95">
-              <Camera className="size-5" />
-              <input 
-                type="file" 
-                className="hidden" 
-                accept="image/*" 
+            <label
+              htmlFor="profile-avatar-upload"
+              aria-label="Ubah foto profil"
+              className="absolute -bottom-2 -right-2 flex size-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--accent)] text-[var(--accent-foreground)] transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              <Camera className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              <input
+                id="profile-avatar-upload"
+                type="file"
+                className="sr-only"
+                accept="image/png,image/jpeg,image/webp"
                 onChange={handleAvatarUpload}
                 disabled={isUploading}
               />
             </label>
           </div>
           <div className="text-center sm:text-left">
-            <h3 className="text-xl font-black text-slate-950">Foto Profil</h3>
-            <p className="mt-1 text-sm font-medium text-slate-500">
-              Gunakan foto yang jelas agar teman belajarmu mengenalimu.
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Foto Profil
+            </h2>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              Format PNG, JPEG, atau WEBP (maksimal 5 MB).
             </p>
           </div>
         </div>
       </Card>
 
-      <Card className="p-8 shadow-xl shadow-slate-200/50">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <label className="block sm:col-span-2">
-              <span className="text-sm font-bold text-slate-600">Nama Lengkap</span>
+      <Card className="p-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="profile-name"
+                className="block text-sm font-medium text-[var(--text-primary)]"
+              >
+                Nama Lengkap
+              </label>
               <input
+                id="profile-name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                className={inputClassName}
               />
-            </label>
+            </div>
 
-            <label className="block sm:col-span-2">
-              <span className="text-sm font-bold text-slate-600">Alamat Email</span>
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="profile-email"
+                className="block text-sm font-medium text-[var(--text-primary)]"
+              >
+                Alamat Email
+              </label>
               <input
+                id="profile-email"
                 required
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                className={inputClassName}
               />
-            </label>
+            </div>
 
             {user.role === "TUTOR" && (
               <>
-                <label className="block sm:col-span-2">
-                  <span className="text-sm font-bold text-slate-600">Headline Profesional</span>
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="profile-headline"
+                    className="block text-sm font-medium text-[var(--text-primary)]"
+                  >
+                    Headline Tutor
+                  </label>
                   <input
+                    id="profile-headline"
                     value={headline}
                     onChange={(e) => setHeadline(e.target.value)}
-                    placeholder="Contoh: Senior Tutor React & Node.js"
-                    className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                    placeholder="Contoh: Tutor Algoritma & Basis Data"
+                    className={inputClassName}
                   />
-                </label>
+                </div>
 
-                <label className="block sm:col-span-2">
-                  <span className="text-sm font-bold text-slate-600">Bio / Deskripsi</span>
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="profile-bio"
+                    className="block text-sm font-medium text-[var(--text-primary)]"
+                  >
+                    Bio / Deskripsi
+                  </label>
                   <textarea
+                    id="profile-bio"
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
-                    placeholder="Ceritakan sedikit tentang dirimu..."
-                    className="mt-2 min-h-32 w-full rounded-2xl border border-slate-200 bg-slate-50/30 p-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                    placeholder="Ceritakan pengalaman akademik dan bidang keahlian Anda..."
+                    className="mt-1.5 min-h-28 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
-                </label>
+                </div>
               </>
             )}
 
-            <label className="block">
-              <span className="text-sm font-bold text-slate-600">Password Baru</span>
+            <div>
+              <label
+                htmlFor="profile-password"
+                className="block text-sm font-medium text-[var(--text-primary)]"
+              >
+                Password Baru
+              </label>
               <input
+                id="profile-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                className={inputClassName}
                 placeholder="Minimal 6 karakter"
               />
-            </label>
+            </div>
 
-            <label className="block">
-              <span className="text-sm font-bold text-slate-600">Konfirmasi Password</span>
+            <div>
+              <label
+                htmlFor="profile-confirm-password"
+                className="block text-sm font-medium text-[var(--text-primary)]"
+              >
+                Konfirmasi Password
+              </label>
               <input
+                id="profile-confirm-password"
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                className={inputClassName}
                 placeholder="Ulangi password baru"
               />
-            </label>
+            </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100">
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full rounded-2xl shadow-xl shadow-blue-600/20"
-              disabled={isPending}
-            >
+          <div className="border-t border-[var(--border)] pt-5">
+            <Button type="submit" size="lg" className="w-full" disabled={isPending}>
               {isPending ? (
-                <Loader2 className="size-5 animate-spin" />
+                <Loader2
+                  className="size-4 animate-spin"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               ) : (
-                <Save className="size-5" />
+                <Save className="size-4" strokeWidth={1.75} aria-hidden="true" />
               )}
               Simpan Perubahan
             </Button>

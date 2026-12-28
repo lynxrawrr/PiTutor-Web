@@ -23,7 +23,7 @@ export function VerifyTutorButton({
 
     try {
       await verifyTutor(tutorId);
-      toast.success("Tutor berhasil diverifikasi!");
+      toast.success("Tutor berhasil diverifikasi.");
       router.refresh();
     } catch {
       toast.error("Gagal memverifikasi tutor.");
@@ -33,13 +33,26 @@ export function VerifyTutorButton({
   }
 
   return (
-    <Button className="mt-5 w-full" disabled={verified || pending} onClick={handleVerify}>
+    <Button
+      size="sm"
+      variant={verified ? "secondary" : "default"}
+      disabled={verified || pending}
+      onClick={handleVerify}
+    >
       {pending ? (
-        <Loader2 className="size-4 animate-spin" />
+        <Loader2
+          className="size-3.5 animate-spin"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
       ) : (
-        <ShieldCheck className="size-4" />
+        <ShieldCheck
+          className="size-3.5"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
       )}
-      {verified ? "Verified" : "Verify Tutor"}
+      {verified ? "Verified" : "Verify"}
     </Button>
   );
 }

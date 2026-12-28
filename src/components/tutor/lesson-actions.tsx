@@ -33,26 +33,36 @@ export function LessonActions({
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex shrink-0 gap-1">
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => router.push(`/dashboard/tutor/courses/${courseSlug}/lessons/${lessonId}/edit`)}
-        className="size-8 text-slate-400 hover:text-blue-600"
+        aria-label="Edit materi"
+        onClick={() =>
+          router.push(
+            `/dashboard/tutor/courses/${courseSlug}/lessons/${lessonId}/edit`,
+          )
+        }
+        className="min-h-10 min-w-10 text-[var(--text-secondary)] hover:text-[var(--accent)]"
       >
-        <Edit className="size-4" />
+        <Edit className="size-4" strokeWidth={1.75} aria-hidden="true" />
       </Button>
       <Button
         variant="ghost"
         size="icon"
+        aria-label="Hapus materi"
         disabled={isDeleting}
         onClick={handleDelete}
-        className="size-8 text-slate-400 hover:text-red-600"
+        className="min-h-10 min-w-10 text-[var(--text-secondary)] hover:bg-[var(--danger-subtle)] hover:text-[var(--danger)]"
       >
         {isDeleting ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2
+            className="size-4 animate-spin"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
         ) : (
-          <Trash2 className="size-4" />
+          <Trash2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
         )}
       </Button>
     </div>

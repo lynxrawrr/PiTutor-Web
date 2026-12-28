@@ -44,7 +44,7 @@ export function StatCard({
       >
         <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
       </div>
-      <p className="font-mono text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+      <p className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
         {value}
       </p>
       <p className="mt-1 text-sm font-medium text-[var(--text-secondary)]">

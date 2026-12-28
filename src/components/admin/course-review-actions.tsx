@@ -25,8 +25,8 @@ export function CourseReviewActions({
 
     try {
       if (action === "approve") {
-        await approveCourse(courseId, "Course sudah sesuai standar MVP.");
-        toast.success("Course berhasil di-approve!");
+        await approveCourse(courseId, "Course sudah sesuai standar.");
+        toast.success("Course berhasil disetujui.");
       } else {
         await rejectCourse(courseId, "Tambahkan detail lesson dan modul pendukung.");
         toast.info("Course ditolak.");
@@ -44,24 +44,42 @@ export function CourseReviewActions({
     <>
       <Button
         variant="secondary"
+        size="sm"
         disabled={disabled || pendingAction !== null}
         onClick={() => runAction("reject")}
       >
         {pendingAction === "reject" ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2
+            className="size-3.5 animate-spin"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
         ) : (
-          <XCircle className="size-4" />
+          <XCircle
+            className="size-3.5"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
         )}
         Reject
       </Button>
       <Button
+        size="sm"
         disabled={disabled || pendingAction !== null}
         onClick={() => runAction("approve")}
       >
         {pendingAction === "approve" ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2
+            className="size-3.5 animate-spin"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
         ) : (
-          <CheckCircle2 className="size-4" />
+          <CheckCircle2
+            className="size-3.5"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
         )}
         Approve
       </Button>

@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Instrument_Serif,
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { Providers } from "@/components/common/providers";
 import "./globals.css";
@@ -12,13 +8,6 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -46,7 +35,7 @@ export default function RootLayout({
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -57,7 +46,16 @@ export default function RootLayout({
       >
         <Providers>
           {children}
-          <Toaster position="top-center" richColors />
+          <Toaster
+            position="bottom-right"
+            visibleToasts={2}
+            offset={20}
+            style={{ zIndex: 9999 }}
+            toastOptions={{
+              className:
+                "!rounded-xl !border !border-[var(--border)] !bg-[var(--surface)] !font-sans !text-[var(--text-primary)] !shadow-md",
+            }}
+          />
         </Providers>
       </body>
     </html>

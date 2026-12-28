@@ -11,7 +11,10 @@ export function Progress({ value, className, ...props }: ProgressProps) {
 
   return (
     <div
-      className={cn("h-2 overflow-hidden rounded-full bg-slate-100", className)}
+      className={cn(
+        "h-2 overflow-hidden rounded-full bg-[var(--surface-subtle)]",
+        className,
+      )}
       role="progressbar"
       aria-valuenow={normalizedValue}
       aria-valuemin={0}
@@ -19,7 +22,7 @@ export function Progress({ value, className, ...props }: ProgressProps) {
       {...props}
     >
       <div
-        className="h-full rounded-full bg-blue-600 transition-all"
+        className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200 ease-out"
         style={{ width: `${normalizedValue}%` }}
       />
     </div>

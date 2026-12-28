@@ -1,7 +1,7 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
 import { OnboardingRoleCards } from "@/components/auth/onboarding-role-cards";
-import { PitutorLogo } from "@/components/common/pitutor-logo";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
@@ -16,7 +16,19 @@ export default async function OnboardingPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--canvas)] p-6 text-[var(--text-primary)]">
       <div className="mb-6 flex w-full max-w-3xl items-center justify-between">
-        <PitutorLogo />
+        <div className="inline-flex items-center gap-1.5">
+          <Image
+            src="/logo/pitutor.png"
+            alt="Pitutor"
+            width={32}
+            height={32}
+            priority
+            className="size-8 shrink-0 object-contain"
+          />
+          <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+            Pitutor
+          </span>
+        </div>
         <ThemeToggle />
       </div>
 

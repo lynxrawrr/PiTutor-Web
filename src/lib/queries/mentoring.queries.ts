@@ -98,7 +98,7 @@ function mapMentor(mentor: MentorWithRelations): MentorDto {
     name: mentor.user.name,
     headline: mentor.headline ?? "Mentor Pitutor",
     bio: mentor.bio ?? "Siap membantu sesi belajar 1-on-1.",
-    avatarUrl: mentor.user.avatarUrl ?? "/vercel.svg",
+    avatarUrl: mentor.user.avatarUrl ?? "",
     expertise: mentor.expertise,
     hourlyRate: mentor.hourlyRate ?? 50000,
     rating: avgRating,

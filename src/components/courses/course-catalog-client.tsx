@@ -1,21 +1,28 @@
 "use client";
 
 import { BookOpen, Clock3, Search, Star } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { ErrorState } from "@/components/common/error-state";
 import { PageToolbar } from "@/components/common/page-toolbar";
+import { CourseThumbnail } from "@/components/courses/course-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCourses } from "@/hooks/use-courses";
 import { COURSE_CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import type { CourseDto } from "@/types/dtos";
 
 const categories = ["Semua", ...COURSE_CATEGORIES];
+
+const levelLabel: Record<CourseDto["level"], string> = {
+  BEGINNER: "Beginner",
+  INTERMEDIATE: "Intermediate",
+  ADVANCED: "Advanced",
+};
 
 export function CourseCatalogClient() {
   const [search, setSearch] = useState("");
@@ -26,9 +33,10 @@ export function CourseCatalogClient() {
     const normalizedSearch = search.toLowerCase();
 
     return courses.filter((course) => {
-      const matchesSearch = `${course.title} ${course.description} ${course.category}`
-        .toLowerCase()
-        .includes(normalizedSearch);
+      const matchesSearch =
+        `${course.title} ${course.description} ${course.category} ${course.tutorName}`
+          .toLowerCase()
+          .includes(normalizedSearch);
       const matchesCategory =
         selectedCategory === "Semua" || course.category === selectedCategory;
 
@@ -37,51 +45,61 @@ export function CourseCatalogClient() {
   }, [courses, search, selectedCategory]);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <h1 className="text-4xl font-black tracking-normal text-slate-950">
-            Katalog Materi
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            Katalog Course
           </h1>
-          <p className="mt-3 text-lg text-slate-500">
-            Temukan materi sesuai kurikulum kampusmu.
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Temukan materi kuliah sesuai kebutuhan semester Anda.
           </p>
         </div>
         <PageToolbar
           searchValue={search}
           onSearchChange={setSearch}
-          searchPlaceholder="Cari materi..."
+          searchPlaceholder="Cari judul, kategori, atau tutor..."
         />
       </div>
 
-      <div className="flex gap-3 overflow-x-auto pb-1">
-        {categories.map((category) => (
-          <button
-            key={category}
-            onClick={() => setSelectedCategory(category)}
-            className={cn(
-              "h-12 shrink-0 rounded-2xl px-6 font-bold transition",
-              selectedCategory === category
-                ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20"
-                : "border border-slate-200 bg-white text-slate-600 hover:text-slate-950",
-            )}
-          >
-            {category}
-          </button>
-        ))}
+      <div
+        className="flex gap-2 overflow-x-auto pb-1"
+        role="tablist"
+        aria-label="Filter kategori course"
+      >
+        {categories.map((category) => {
+          const isActive = selectedCategory === category;
+          return (
+            <button
+              key={category}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setSelectedCategory(category)}
+              className={cn(
+                "min-h-10 shrink-0 rounded-lg px-3.5 text-sm font-medium transition-colors duration-150",
+                isActive
+                  ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
+                  : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]",
+              )}
+            >
+              {category}
+            </button>
+          );
+        })}
       </div>
 
       {isError ? <ErrorState message="Katalog course gagal dimuat." /> : null}
 
       {isLoading ? (
-        <section className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
             <Card key={index} className="overflow-hidden">
-              <Skeleton className="h-52 rounded-none" />
+              <Skeleton className="aspect-video w-full rounded-none" />
               <div className="space-y-3 p-5">
                 <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-6 w-4/5" />
-                <Skeleton className="h-14 w-full" />
+                <Skeleton className="h-5 w-4/5" />
+                <Skeleton className="h-10 w-full" />
               </div>
             </Card>
           ))}
@@ -92,66 +110,73 @@ export function CourseCatalogClient() {
         <EmptyState
           icon={Search}
           title="Course tidak ditemukan"
-          description="Coba kata kunci atau kategori lain."
+          description="Coba kata kunci atau kategori lain untuk menampilkan materi."
         />
       ) : null}
 
       {!isLoading && filteredCourses.length > 0 ? (
-        <section className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {filteredCourses.map((course) => (
             <Link
               key={course.id}
               href={`/dashboard/learner/courses/${course.slug}`}
+              className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
-              <Card className="h-full overflow-hidden transition hover:-translate-y-1 hover:shadow-xl">
-                <div className="relative h-52">
-                  <Image
-                    className="object-cover"
-                    src={course.thumbnailUrl}
-                    alt={course.title}
-                    fill
-                    sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  />
-                  <Badge variant="green" className="absolute left-4 top-4">
-                    {course.category}
-                  </Badge>
-                </div>
-                <div className="p-5">
-                  <div className="flex items-center gap-1 text-sm">
+              <Card className="flex h-full flex-col overflow-hidden transition-colors duration-150 group-hover:border-[var(--accent)]">
+                <CourseThumbnail
+                  title={course.title}
+                  category={course.category}
+                  level={levelLabel[course.level]}
+                  thumbnailUrl={course.thumbnailUrl}
+                  sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+                />
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge>{course.category}</Badge>
                     {course.reviews > 0 ? (
-                      <>
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
                         <Star
-                          className="size-5 fill-amber-400 text-amber-400"
+                          className="size-3.5 fill-[var(--warning)] text-[var(--warning)]"
                           aria-hidden="true"
                         />
-                        <span className="font-black text-slate-900">
-                          {course.rating.toFixed(1)}
-                        </span>
-                        <span className="text-slate-400">
-                          ({course.reviews} ulasan)
-                        </span>
-                      </>
+                        {course.rating.toFixed(1)} ({course.reviews})
+                      </span>
                     ) : (
-                      <span className="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg text-xs uppercase tracking-wider">
-                        Baru
+                      <span className="text-xs font-medium text-[var(--text-secondary)]">
+                        Course baru
                       </span>
                     )}
                   </div>
-                  <h2 className="mt-3 text-xl font-black text-slate-950">
+
+                  <h2 className="mt-3 line-clamp-2 text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
                     {course.title}
                   </h2>
-                  <p className="mt-3 line-clamp-2 min-h-14 text-slate-500">
+                  <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
+                    Oleh {course.tutorName}
+                  </p>
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                     {course.description}
                   </p>
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold text-slate-500">
-                    <span className="inline-flex items-center gap-2">
-                      <BookOpen className="size-4 text-emerald-500" />
-                      {course.lessons.length} Modul
-                    </span>
-                    <span className="inline-flex items-center gap-2">
-                      <Clock3 className="size-4 text-orange-500" />
-                      {course.duration} Jam
-                    </span>
+
+                  <div className="mt-auto pt-4">
+                    <div className="flex items-center justify-between border-t border-[var(--border)] pt-3.5 text-xs text-[var(--text-secondary)] tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <BookOpen
+                          className="size-3.5 text-[var(--accent)]"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        {course.lessons.length} lesson
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock3
+                          className="size-3.5"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        {course.duration} jam
+                      </span>
+                    </div>
                   </div>
                 </div>
               </Card>

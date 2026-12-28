@@ -58,15 +58,21 @@ export default async function PublicMentorsPage() {
                     <p className="mt-0.5 text-sm font-medium text-[var(--accent)]">
                       {mentor.headline}
                     </p>
-                    <div className="mt-1.5 flex items-center gap-3 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
-                      <span className="inline-flex items-center gap-1">
-                        <Star
-                          className="size-3.5 fill-[var(--warning)] text-[var(--warning)]"
-                          aria-hidden="true"
-                        />
-                        {mentor.rating.toFixed(1)}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
+                      {mentor.rating > 0 && mentor.totalSessions > 0 ? (
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                          <Star
+                            className="size-3.5 fill-[var(--warning)] text-[var(--warning)]"
+                            aria-hidden="true"
+                          />
+                          {mentor.rating.toFixed(1)} ({mentor.totalSessions})
+                        </span>
+                      ) : (
+                        <span className="font-medium text-[var(--text-secondary)]">
+                          Belum ada ulasan
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1 tabular-nums">
                         <CalendarDays
                           className="size-3.5 text-[var(--accent)]"
                           strokeWidth={1.75}
@@ -101,7 +107,7 @@ export default async function PublicMentorsPage() {
                       {mentor.schedules.slice(0, 2).map((slot) => (
                         <span
                           key={slot.id}
-                          className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 font-mono text-[11px] text-[var(--text-primary)] tabular-nums"
+                          className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] text-[var(--text-primary)] tabular-nums"
                         >
                           {slot.day} · {slot.time}
                         </span>
@@ -113,7 +119,10 @@ export default async function PublicMentorsPage() {
                 <div className="mt-auto pt-5">
                   <Link
                     href="/sign-in"
-                    className={buttonVariants({ className: "w-full" })}
+                    className={buttonVariants({
+                      variant: "secondary",
+                      className: "w-full",
+                    })}
                   >
                     Masuk untuk Booking Sesi
                   </Link>

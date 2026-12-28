@@ -1,8 +1,8 @@
 "use client";
 
+import { Loader2, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Loader2, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { submitCourseForReview } from "@/lib/actions/course.actions";
@@ -24,6 +24,7 @@ export function SubmitCourseReviewButton({
     <div className="relative">
       <Button
         size="icon"
+        className="min-h-10 min-w-10"
         aria-label="Submit review"
         disabled={disabled || isPending}
         onClick={() => {
@@ -43,13 +44,20 @@ export function SubmitCourseReviewButton({
         }}
       >
         {isPending ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <Loader2
+            className="size-4 animate-spin"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
         ) : (
-          <Send className="size-4" aria-hidden="true" />
+          <Send className="size-4" strokeWidth={1.75} aria-hidden="true" />
         )}
       </Button>
       {message ? (
-        <span className="absolute right-0 top-12 z-10 w-52 rounded-xl bg-orange-50 p-3 text-xs font-bold text-orange-700 shadow-lg">
+        <span
+          role="alert"
+          className="absolute right-0 top-12 z-10 w-52 rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-subtle)] p-2.5 text-xs font-medium text-[var(--danger)] shadow-md"
+        >
           {message}
         </span>
       ) : null}

@@ -147,7 +147,7 @@ export function QuizSession({ quiz }: { quiz: QuizDto }) {
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] md:text-base">
           {quiz.description}
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3 font-mono text-xs font-medium text-[var(--text-primary)] tabular-nums">
+        <div className="mt-6 flex flex-wrap justify-center gap-3 text-xs font-medium text-[var(--text-primary)] tabular-nums">
           <span className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2">
             <Clock3
               className="size-4 text-[var(--accent)]"
@@ -207,7 +207,7 @@ export function QuizSession({ quiz }: { quiz: QuizDto }) {
                   }}
                   className="text-left text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)] hover:underline"
                 >
-                  <span className="mr-2 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                  <span className="mr-2 text-xs text-[var(--text-secondary)] tabular-nums">
                     #{String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="line-clamp-1">{item.prompt}</span>
@@ -276,7 +276,7 @@ export function QuizSession({ quiz }: { quiz: QuizDto }) {
           <p className="mt-4 text-xs font-semibold text-[var(--text-secondary)]">
             Hasil Kuis
           </p>
-          <h1 className="mt-1 font-mono text-4xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums md:text-5xl">
+          <h1 className="mt-1 text-4xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums md:text-5xl">
             {resultScore}
             <span className="text-lg font-medium text-[var(--text-secondary)]">
               /100
@@ -306,7 +306,7 @@ export function QuizSession({ quiz }: { quiz: QuizDto }) {
                   className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-5"
                 >
                   <p className="text-sm font-semibold leading-relaxed text-[var(--text-primary)]">
-                    <span className="mr-2 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                    <span className="mr-2 text-xs text-[var(--text-secondary)] tabular-nums">
                       {String(index + 1).padStart(2, "0")}.
                     </span>
                     {item.prompt}
@@ -391,7 +391,7 @@ export function QuizSession({ quiz }: { quiz: QuizDto }) {
         </div>
 
         <div className="mt-6">
-          <p className="font-mono text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+          <p className="text-xs font-medium text-[var(--text-secondary)] tabular-nums">
             Soal {String(questionIndex + 1).padStart(2, "0")} dari{" "}
             {String(quiz.questions.length).padStart(2, "0")}
           </p>
@@ -430,7 +430,7 @@ export function QuizSession({ quiz }: { quiz: QuizDto }) {
                   <div className="flex items-center gap-3">
                     <span
                       className={cn(
-                        "flex size-8 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-semibold",
+                        "flex size-8 shrink-0 items-center justify-center rounded-md border text-xs tabular-nums font-semibold",
                         selected
                           ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
                           : "border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]",
@@ -497,7 +497,7 @@ export function QuizSession({ quiz }: { quiz: QuizDto }) {
             Navigasi Soal
           </h2>
           <div className="mt-3 space-y-2">
-            <div className="flex justify-between font-mono text-xs tabular-nums">
+            <div className="flex justify-between text-xs tabular-nums">
               <span className="text-[var(--text-secondary)]">
                 {answeredCount}/{quiz.questions.length} terjawab
               </span>
@@ -520,7 +520,7 @@ export function QuizSession({ quiz }: { quiz: QuizDto }) {
                   aria-current={isCurrent ? "true" : undefined}
                   onClick={() => setQuestionIndex(index)}
                   className={cn(
-                    "h-10 rounded-lg border font-mono text-xs font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
+                    "h-10 rounded-lg border text-xs font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
                     isCurrent
                       ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
                       : isAnswered
@@ -542,13 +542,13 @@ export function QuizSession({ quiz }: { quiz: QuizDto }) {
           <dl className="mt-3 space-y-2.5 text-sm">
             <div className="flex items-center justify-between">
               <dt className="text-[var(--text-secondary)]">Jumlah soal</dt>
-              <dd className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
+              <dd className="font-semibold text-[var(--text-primary)] tabular-nums">
                 {quiz.totalQuestions}
               </dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-[var(--text-secondary)]">Durasi</dt>
-              <dd className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
+              <dd className="font-semibold text-[var(--text-primary)] tabular-nums">
                 {quiz.timeLimit} menit
               </dd>
             </div>

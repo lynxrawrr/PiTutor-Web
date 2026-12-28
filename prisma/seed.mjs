@@ -25,6 +25,65 @@ async function main() {
   console.log("Running idempotent Pitutor seed...");
   const passwordHash = await hash("password123", 12);
 
+  // 0. Default Active Course Categories (synced with QuizCategory)
+  const defaultCategories = [
+    {
+      name: "Pemrograman",
+      slug: "pemrograman",
+      description: "Algoritma, struktur data, pemrograman web, dan rekayasa perangkat lunak.",
+    },
+    {
+      name: "Basis Data",
+      slug: "basis-data",
+      description: "Perancangan ERD, normalisasi, dan query SQL relasional.",
+    },
+    {
+      name: "Data & AI",
+      slug: "data-ai",
+      description: "Analisis data, statistika terapan, dan dasar machine learning.",
+    },
+    {
+      name: "Jaringan",
+      slug: "jaringan",
+      description: "Jaringan komputer, TCP/IP, subnetting CIDR, dan protokol web.",
+    },
+    {
+      name: "Matematika",
+      slug: "matematika",
+      description: "Kalkulus, aljabar linear, dan matematika diskrit untuk perkuliahan.",
+    },
+  ];
+
+  for (const cat of defaultCategories) {
+    await prisma.courseCategory.upsert({
+      where: { slug: cat.slug },
+      update: {
+        name: cat.name,
+        description: cat.description,
+        isActive: true,
+      },
+      create: {
+        name: cat.name,
+        slug: cat.slug,
+        description: cat.description,
+        isActive: true,
+      },
+    });
+
+    await prisma.quizCategory.upsert({
+      where: { slug: cat.slug },
+      update: {
+        name: cat.name,
+        description: cat.description,
+      },
+      create: {
+        name: cat.name,
+        slug: cat.slug,
+        description: cat.description,
+      },
+    });
+  }
+
   // 1. Admin account
   await prisma.user.upsert({
     where: { email: "admin@pitutor.edu" },

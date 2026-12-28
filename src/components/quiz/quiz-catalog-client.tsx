@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleHelp, Search, Trophy } from "lucide-react";
+import { ArrowRight, CircleHelp, Clock3, Search, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -10,19 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuizzes } from "@/hooks/use-quiz";
-import { cn } from "@/lib/utils";
-
-const tones: Record<string, string> = {
-  purple: "from-purple-50 to-violet-50 text-purple-600",
-  green: "from-emerald-50 to-teal-50 text-emerald-600",
-  orange: "from-orange-50 to-amber-50 text-orange-600",
-  cyan: "from-cyan-50 to-sky-50 text-cyan-600",
-};
 
 export function QuizCatalogClient() {
   const [search, setSearch] = useState("");
   const { data: response, isLoading, isError } = useQuizzes();
-  
+
   const totalPoints = response?.totalPoints ?? 0;
 
   const groupedQuizzes = useMemo(() => {
@@ -33,7 +25,7 @@ export function QuizCatalogClient() {
         .toLowerCase()
         .includes(normalizedSearch),
     );
-    
+
     const groups: Record<string, typeof quizzes> = {};
     for (const quiz of filtered) {
       if (!groups[quiz.category]) {
@@ -45,38 +37,57 @@ export function QuizCatalogClient() {
   }, [response?.data, search]);
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-3xl bg-gradient-to-r from-orange-500 to-orange-400 px-8 py-10 text-white shadow-2xl shadow-orange-500/20">
-        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-4xl font-black tracking-normal">
-              Uji Kemampuanmu!
+    <div className="space-y-6">
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold text-[var(--accent)]">
+              Bank Soal & Evaluasi
+            </p>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              Latihan Kuis Kampus
             </h1>
-            <p className="mt-4 max-w-5xl text-lg leading-8 text-orange-50">
-              Kerjakan kuis dari bank soal terlengkap. Kumpulkan poin, naikkan
-              peringkatmu, dan buktikan kamu yang terbaik di kampus.
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Uji pemahaman materi kuliah dengan kuis pilihan ganda berwaktu,
+              skor otomatis, dan pembahasan setelah selesai.
             </p>
           </div>
-          <div className="flex size-32 shrink-0 flex-col items-center justify-center rounded-3xl border border-white/30 bg-white/15">
-            <Trophy className="size-10 text-yellow-300" aria-hidden="true" />
-            <span className="mt-2 text-3xl font-black">{totalPoints}</span>
-            <span className="text-sm">TOTAL POIN</span>
+          <div className="flex shrink-0 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--accent-subtle)] px-5 py-4">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-[var(--surface)] text-[var(--accent)]">
+              <Trophy
+                className="size-5"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </div>
+            <div>
+              <p className="text-2xl font-bold leading-none text-[var(--text-primary)] tabular-nums">
+                {totalPoints}
+              </p>
+              <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
+                Total Poin
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <h2 className="text-3xl font-black text-slate-950">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-lg font-bold text-[var(--text-primary)]">
           Kategori Bank Soal
         </h2>
-        <label className="flex h-12 min-w-72 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm">
-          <Search className="size-5 text-slate-400" aria-hidden="true" />
+        <label className="flex h-11 w-full items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 transition-colors focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20 sm:w-72">
+          <Search
+            className="size-4 shrink-0 text-[var(--text-secondary)]"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           <span className="sr-only">Cari kuis</span>
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="w-full bg-transparent outline-none placeholder:text-slate-400"
-            placeholder="Cari kuis..."
+            className="w-full bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]/70"
+            placeholder="Cari kuis atau topik..."
           />
         </label>
       </div>
@@ -84,13 +95,13 @@ export function QuizCatalogClient() {
       {isError ? <ErrorState message="Data quiz gagal dimuat." /> : null}
 
       {isLoading ? (
-        <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <Card key={index} className="p-7">
-              <Skeleton className="size-12" />
-              <Skeleton className="mt-8 h-7 w-3/4" />
-              <Skeleton className="mt-4 h-14 w-full" />
-              <Skeleton className="mt-8 h-12 w-full" />
+            <Card key={index} className="p-5">
+              <Skeleton className="h-5 w-20" />
+              <Skeleton className="mt-4 h-6 w-3/4" />
+              <Skeleton className="mt-3 h-10 w-full" />
+              <Skeleton className="mt-5 h-8 w-full" />
             </Card>
           ))}
         </section>
@@ -100,51 +111,77 @@ export function QuizCatalogClient() {
         <EmptyState
           icon={CircleHelp}
           title="Quiz tidak ditemukan"
-          description="Coba kata kunci lain atau buat quiz baru dari dashboard admin."
+          description="Coba kata kunci lain atau tunggu admin menambahkan paket soal baru."
         />
       ) : null}
 
       {!isLoading && groupedQuizzes.length > 0 ? (
-        <div className="space-y-12">
+        <div className="space-y-8">
           {groupedQuizzes.map(([category, categoryQuizzes]) => (
             <section key={category}>
-              <h3 className="mb-6 text-2xl font-black text-slate-800 border-b pb-2">{category}</h3>
-              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                {categoryQuizzes.map((quiz, index) => (
+              <h3 className="mb-4 border-b border-[var(--border)] pb-2 text-base font-bold text-[var(--text-primary)]">
+                {category}
+              </h3>
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {categoryQuizzes.map((quiz) => (
                   <Link
                     key={quiz.id}
                     href={`/dashboard/learner/quizzes/${quiz.id}`}
-                    className={cn(
-                      "rounded-2xl border border-slate-200 bg-gradient-to-br p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg",
-                      tones[["purple", "green", "orange", "cyan"][index % 4]],
-                    )}
+                    className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                   >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex size-12 items-center justify-center rounded-2xl bg-white shadow-sm">
-                        <CircleHelp className="size-6" aria-hidden="true" />
+                    <Card className="flex h-full flex-col p-5 transition-colors duration-150 group-hover:border-[var(--accent)]">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex size-9 items-center justify-center rounded-lg bg-[var(--accent-subtle)] text-[var(--accent)]">
+                          <CircleHelp
+                            className="size-4"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <Badge
+                          variant={
+                            quiz.difficulty === "Sulit"
+                              ? "red"
+                              : quiz.difficulty === "Menengah"
+                                ? "orange"
+                                : "green"
+                          }
+                        >
+                          {quiz.difficulty}
+                        </Badge>
                       </div>
-                      <Badge
-                        variant={
-                          quiz.difficulty === "Sulit"
-                            ? "orange"
-                            : quiz.difficulty === "Menengah"
-                              ? "purple"
-                              : "green"
-                        }
-                      >
-                        {quiz.difficulty}
-                      </Badge>
-                    </div>
-                    <h4 className="mt-8 text-xl font-black text-slate-950">
-                      {quiz.title}
-                    </h4>
-                    <p className="mt-4 min-h-12 text-slate-600 line-clamp-2">
-                      {quiz.description}
-                    </p>
-                    <div className="mt-8 grid grid-cols-2 gap-1 rounded-xl bg-white/65 p-2 text-center font-black text-slate-700">
-                      <span>{quiz.totalQuestions} Soal</span>
-                      <span>{quiz.timeLimit} Menit</span>
-                    </div>
+
+                      <h4 className="mt-4 text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                        {quiz.title}
+                      </h4>
+                      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                        {quiz.description}
+                      </p>
+
+                      <div className="mt-auto pt-4">
+                        <div className="flex items-center justify-between border-t border-[var(--border)] pt-3.5 text-xs">
+                          <span className="inline-flex items-center gap-3 text-[var(--text-secondary)] tabular-nums">
+                            <span>{quiz.totalQuestions} soal</span>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock3
+                                className="size-3.5"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                              {quiz.timeLimit} menit
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent)]">
+                            Mulai
+                            <ArrowRight
+                              className="size-3.5"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </div>
+                      </div>
+                    </Card>
                   </Link>
                 ))}
               </div>

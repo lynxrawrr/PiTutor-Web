@@ -110,7 +110,7 @@ export default async function PublicCoursesPage({
       </section>
 
       <main className="mx-auto max-w-7xl px-5 py-10 md:px-8">
-        <p className="mb-6 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+        <p className="mb-6 text-xs text-[var(--text-secondary)] tabular-nums">
           Menampilkan {filteredCourses.length} dari {allCourses.length} course
         </p>
 
@@ -128,7 +128,7 @@ export default async function PublicCoursesPage({
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="green">{course.category}</Badge>
                     {course.reviews > 0 ? (
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                      <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] tabular-nums">
                         <Star
                           className="size-3.5 fill-[var(--warning)] text-[var(--warning)]"
                           aria-hidden="true"
@@ -136,7 +136,7 @@ export default async function PublicCoursesPage({
                         {course.rating.toFixed(1)}
                       </span>
                     ) : (
-                      <span className="font-mono text-xs text-[var(--text-secondary)]">
+                      <span className="text-xs tabular-nums text-[var(--text-secondary)]">
                         {levelLabel[course.level]}
                       </span>
                     )}
@@ -153,7 +153,7 @@ export default async function PublicCoursesPage({
                   </p>
 
                   <div className="mt-auto pt-5">
-                    <div className="flex items-center gap-4 border-t border-[var(--border)] pt-4 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                    <div className="flex items-center gap-4 border-t border-[var(--border)] pt-4 text-xs text-[var(--text-secondary)] tabular-nums">
                       <span className="inline-flex items-center gap-1.5">
                         <BookOpen
                           className="size-3.5 text-[var(--accent)]"

@@ -40,6 +40,7 @@ async function assertCourseOwnership(courseId: string, user: CurrentUser) {
     where: { id: courseId },
     select: {
       id: true,
+      category: true,
       tutor: {
         select: { userId: true },
       },
@@ -55,6 +56,22 @@ async function assertCourseOwnership(courseId: string, user: CurrentUser) {
   }
 
   return course;
+}
+
+async function assertActiveCourseCategory(categoryName: string) {
+  const category = await prisma.courseCategory.findFirst({
+    where: {
+      name: categoryName,
+      isActive: true,
+    },
+    select: { name: true },
+  });
+
+  if (!category) {
+    throw new Error("Kategori course tidak valid atau sudah dinonaktifkan.");
+  }
+
+  return category.name;
 }
 
 async function assertLessonOwnership(lessonId: string, user: CurrentUser) {
@@ -115,6 +132,7 @@ export async function createCourse(input: CreateCourseInput) {
     throw new Error("Profil tutor belum tersedia.");
   }
 
+  const validCategory = await assertActiveCourseCategory(data.category);
   const slug = await generateUniqueCourseSlug(data.title);
 
   const course = await prisma.course.create({
@@ -123,7 +141,7 @@ export async function createCourse(input: CreateCourseInput) {
       title: data.title,
       slug,
       description: data.description,
-      category: data.category,
+      category: validCategory,
       level: data.level,
       thumbnailUrl: data.thumbnailUrl || null,
     },
@@ -136,7 +154,11 @@ export async function createCourse(input: CreateCourseInput) {
 export async function updateCourse(input: z.infer<typeof updateCourseSchema>) {
   const user = await requireRole(["TUTOR", "ADMIN"]);
   const { courseId, ...data } = updateCourseSchema.parse(input);
-  await assertCourseOwnership(courseId, user);
+  const existingCourse = await assertCourseOwnership(courseId, user);
+
+  if (data.category && data.category !== existingCourse.category) {
+    await assertActiveCourseCategory(data.category);
+  }
 
   const course = await prisma.course.update({
     where: { id: courseId },

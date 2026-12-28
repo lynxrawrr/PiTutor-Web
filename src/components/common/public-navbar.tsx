@@ -1,11 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { PitutorLogo } from "@/components/common/pitutor-logo";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -43,8 +43,22 @@ export function PublicNavbar({
     <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
         <div className="flex items-center gap-6">
-          <Link href="/" aria-label="Beranda Pitutor" className="shrink-0">
-            <PitutorLogo />
+          <Link
+            href="/"
+            aria-label="Beranda Pitutor"
+            className="inline-flex shrink-0 items-center gap-1.5"
+          >
+            <Image
+              src="/logo/pitutor.png"
+              alt="Pitutor"
+              width={32}
+              height={32}
+              priority
+              className="size-8 shrink-0 object-contain"
+            />
+            <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+              Pitutor
+            </span>
           </Link>
 
           <nav

@@ -1,7 +1,8 @@
-import { BookOpen, ShieldCheck, Users, WandSparkles } from "lucide-react";
+import { BookOpen, CircleHelp, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 
 import { StatCard } from "@/components/dashboard/stat-card";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth";
@@ -11,86 +12,133 @@ export default async function AdminDashboardPage() {
   await requireRole(["ADMIN"]);
   const overview = await getAdminOverview();
 
+  const waitingCourses = overview.courses.filter(
+    (course) => course.status === "WAITING_REVIEW",
+  );
+  const unverifiedMentors = overview.mentors.filter(
+    (mentor) => !mentor.verified,
+  );
+
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl bg-slate-950 px-8 py-10 text-white shadow-2xl shadow-slate-950/20">
-        <h1 className="text-4xl font-black">Dashboard Admin</h1>
-        <p className="mt-3 max-w-3xl text-lg text-slate-300">
-          Kelola user, review course tutor, verifikasi mentor, dan bank soal.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link
-            href="/dashboard/admin/courses"
-            className={buttonVariants({ variant: "secondary" })}
-          >
-            Review Course
-          </Link>
-          <Link
-            href="/dashboard/admin/quizzes"
-            className={buttonVariants({
-              className: "bg-white/10 text-white ring-1 ring-white/25",
-            })}
-          >
-            Kelola Quiz
-          </Link>
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold text-[var(--accent)]">
+              Administrasi Platform
+            </p>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              Dashboard Admin
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Pantau pengguna, tinjau course yang diajukan tutor, verifikasi
+              profil mentor, dan kelola bank soal.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/dashboard/admin/courses"
+              className={buttonVariants()}
+            >
+              Review Course
+            </Link>
+            <Link
+              href="/dashboard/admin/quizzes"
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              Kelola Quiz
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           icon={Users}
           value={String(overview.users.length)}
           label="Users"
-          helper="Akun Aktif"
+          helper="Total akun terdaftar"
         />
         <StatCard
           icon={BookOpen}
           value={String(overview.courses.length)}
           label="Courses"
-          helper="Semua Status"
+          helper={`${waitingCourses.length} menunggu review`}
           tone="green"
         />
         <StatCard
           icon={ShieldCheck}
           value={String(overview.mentors.length)}
           label="Mentors"
-          helper="Perlu Verifikasi"
+          helper={`${unverifiedMentors.length} perlu verifikasi`}
           tone="purple"
         />
         <StatCard
-          icon={WandSparkles}
+          icon={CircleHelp}
           value={String(overview.quizzes.length)}
           label="Quiz"
-          helper="Kategori Aktif"
+          helper="Paket soal aktif"
           tone="orange"
         />
       </section>
 
-      <Card className="p-6">
-        <h2 className="text-2xl font-black text-slate-950">Antrian Review</h2>
-        <div className="mt-5 space-y-3">
-          {overview.courses
-            .filter((course) => course.status === "WAITING_REVIEW")
-            .map((course) => (
-              <div
-                key={course.id}
-                className="flex items-center justify-between rounded-2xl bg-slate-50 p-4"
-              >
-                <div>
-                  <p className="font-black text-slate-950">{course.title}</p>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Oleh {course.tutorName}
-                  </p>
-                </div>
-                <Link
-                  href="/dashboard/admin/courses"
-                  className="font-bold text-blue-600"
-                >
-                  Review
-                </Link>
-              </div>
-            ))}
+      <Card className="overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
+            Antrian Review Course
+          </h2>
+          <Link
+            href="/dashboard/admin/courses"
+            className="text-xs font-semibold text-[var(--accent)] hover:underline"
+          >
+            Semua course
+          </Link>
         </div>
+
+        {waitingCourses.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
+                <tr>
+                  <th className="px-5 py-3">Course</th>
+                  <th className="px-5 py-3">Tutor</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)]">
+                {waitingCourses.map((course) => (
+                  <tr
+                    key={course.id}
+                    className="transition-colors hover:bg-[var(--surface-subtle)]/60"
+                  >
+                    <td className="px-5 py-3.5 font-semibold text-[var(--text-primary)]">
+                      {course.title}
+                    </td>
+                    <td className="px-5 py-3.5 text-[var(--text-secondary)]">
+                      {course.tutorName}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <Badge variant="orange">Waiting Review</Badge>
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <Link
+                        href={`/dashboard/tutor/courses/${course.id}`}
+                        className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                      >
+                        Review
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="p-8 text-center text-sm text-[var(--text-secondary)]">
+            Tidak ada course yang sedang menunggu review saat ini.
+          </div>
+        )}
       </Card>
     </div>
   );

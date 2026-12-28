@@ -247,7 +247,7 @@ export function DashboardTopbar({ user, onMenuClick }: DashboardTopbarProps) {
                             {n.title}
                           </p>
                           {relativeTime && (
-                            <span className="shrink-0 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
+                            <span className="shrink-0 text-[11px] text-[var(--text-secondary)] tabular-nums">
                               {relativeTime}
                             </span>
                           )}

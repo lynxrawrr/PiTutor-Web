@@ -24,10 +24,13 @@ export function ConfirmDialog({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg">
-      <p className="font-bold text-slate-700">Lanjutkan aksi ini?</p>
-      <div className="mt-4 flex gap-2">
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-md">
+      <p className="text-sm font-semibold text-[var(--text-primary)]">
+        Lanjutkan aksi ini?
+      </p>
+      <div className="mt-3 flex gap-2">
         <Button
+          size="sm"
           onClick={() => {
             onConfirm?.();
             setOpen(false);
@@ -35,7 +38,7 @@ export function ConfirmDialog({
         >
           {confirmLabel}
         </Button>
-        <Button variant="secondary" onClick={() => setOpen(false)}>
+        <Button size="sm" variant="secondary" onClick={() => setOpen(false)}>
           Batal
         </Button>
       </div>

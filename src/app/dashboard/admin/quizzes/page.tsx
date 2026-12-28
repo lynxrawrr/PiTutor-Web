@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { CircleHelp, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { QuizActions } from "@/components/admin/quiz-actions";
@@ -13,52 +13,104 @@ export default async function AdminQuizzesPage() {
   const quizzes = await getQuizList();
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-4xl font-black text-slate-950">
-            Quiz & Category Management
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            Quiz Management
           </h1>
-          <p className="mt-2 text-slate-500 font-medium">
-            Kelola kategori, paket soal, pertanyaan, opsi, dan pembahasan kuis.
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Kelola kategori, paket soal, pilihan jawaban, dan pembahasan kuis.
           </p>
         </div>
-        <Link
-          href="/dashboard/admin/quizzes/new"
-          className={buttonVariants({
-            className: "rounded-2xl shadow-xl shadow-blue-600/20 px-8 h-14 font-black",
-          })}
-        >
-          <Plus className="size-5" />
+        <Link href="/dashboard/admin/quizzes/new" className={buttonVariants()}>
+          <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
           Buat Quiz Baru
         </Link>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {quizzes.map((quiz) => (
-          <Card key={quiz.id} className="p-6 relative">
-            <div className="absolute right-6 top-6">
-              <QuizActions quizId={quiz.id} />
-            </div>
-            <Badge variant="orange">{quiz.category}</Badge>
-            <h2 className="mt-4 text-xl font-black text-slate-950 pr-8">
-              {quiz.title}
-            </h2>
-            <p className="mt-2 text-slate-500">{quiz.description}</p>
-            <div className="mt-5 grid grid-cols-3 gap-3 text-center text-sm font-black">
-              <span className="rounded-xl bg-slate-50 p-3">
-                {quiz.questions.length} Soal
-              </span>
-              <span className="rounded-xl bg-slate-50 p-3">
-                {quiz.timeLimit} Menit
-              </span>
-              <span className="rounded-xl bg-slate-50 p-3">
-                {quiz.difficulty}
-              </span>
-            </div>
-          </Card>
-        ))}
-      </div>
+      <Card className="overflow-hidden">
+        {quizzes.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left text-sm">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
+                <tr>
+                  <th className="px-5 py-3">Quiz</th>
+                  <th className="px-5 py-3">Kategori</th>
+                  <th className="px-5 py-3">Soal</th>
+                  <th className="px-5 py-3">Durasi</th>
+                  <th className="px-5 py-3">Tingkat</th>
+                  <th className="px-5 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)]">
+                {quizzes.map((quiz) => (
+                  <tr
+                    key={quiz.id}
+                    className="transition-colors hover:bg-[var(--surface-subtle)]/60"
+                  >
+                    <td className="px-5 py-4">
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {quiz.title}
+                      </p>
+                      <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
+                        {quiz.description}
+                      </p>
+                    </td>
+                    <td className="px-5 py-4">
+                      <Badge>{quiz.category}</Badge>
+                    </td>
+                    <td className="px-5 py-4 text-xs text-[var(--text-secondary)] tabular-nums">
+                      {quiz.questions.length} soal
+                    </td>
+                    <td className="px-5 py-4 text-xs text-[var(--text-secondary)] tabular-nums">
+                      {quiz.timeLimit} menit
+                    </td>
+                    <td className="px-5 py-4">
+                      <Badge
+                        variant={
+                          quiz.difficulty === "Sulit"
+                            ? "red"
+                            : quiz.difficulty === "Menengah"
+                              ? "orange"
+                              : "green"
+                        }
+                      >
+                        {quiz.difficulty}
+                      </Badge>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex justify-end">
+                        <QuizActions quizId={quiz.id} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="p-10 text-center">
+            <CircleHelp
+              className="mx-auto size-8 text-[var(--text-secondary)]"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
+              Belum ada quiz dibuat
+            </p>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Buat paket soal pertama untuk mulai mengisi bank soal mahasiswa.
+            </p>
+            <Link
+              href="/dashboard/admin/quizzes/new"
+              className={buttonVariants({ size: "sm", className: "mt-4" })}
+            >
+              Buat Quiz Baru
+            </Link>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

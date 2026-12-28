@@ -14,7 +14,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { PitutorLogo } from "@/components/common/pitutor-logo";
 import { PublicNavbar } from "@/components/common/public-navbar";
 import { CourseThumbnail } from "@/components/courses/course-thumbnail";
 import { Badge } from "@/components/ui/badge";
@@ -157,7 +156,7 @@ export default function LandingClient({
                         <Badge variant={levelBadgeVariant[heroCourse.level]}>
                           {levelLabel[heroCourse.level]}
                         </Badge>
-                        <span className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                        <span className="text-xs text-[var(--text-secondary)] tabular-nums">
                           {heroCourse.lessons.length} lesson · {heroCourse.duration} jam
                         </span>
                       </div>
@@ -223,7 +222,7 @@ export default function LandingClient({
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-subtle)] px-2 py-1 font-mono text-[11px] font-semibold text-[var(--accent)] tabular-nums">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-subtle)] px-2 py-1 text-[11px] font-semibold text-[var(--accent)] tabular-nums">
                       <CalendarDays
                         className="size-3.5"
                         strokeWidth={1.75}
@@ -345,7 +344,7 @@ export default function LandingClient({
                           {levelLabel[course.level]}
                         </Badge>
                         {course.reviews > 0 ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
                             <Star
                               className="size-3.5 fill-[var(--warning)] text-[var(--warning)]"
                               aria-hidden="true"
@@ -371,7 +370,7 @@ export default function LandingClient({
 
                       <div className="mt-auto pt-4">
                         <div className="flex items-center justify-between border-t border-[var(--border)] pt-3.5 text-xs">
-                          <span className="inline-flex items-center gap-3 font-mono text-[var(--text-secondary)] tabular-nums">
+                          <span className="inline-flex items-center gap-3 text-[var(--text-secondary)] tabular-nums">
                             <span className="inline-flex items-center gap-1">
                               <BookOpen
                                 className="size-3.5 text-[var(--accent)]"
@@ -499,8 +498,8 @@ export default function LandingClient({
                     )}
 
                     <div className="mt-auto pt-4">
-                      <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
-                        <span className="inline-flex items-center gap-1">
+                      <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3 text-xs text-[var(--text-secondary)]">
+                        <span className="inline-flex items-center gap-1 tabular-nums">
                           <CalendarDays
                             className="size-3.5 text-[var(--accent)]"
                             strokeWidth={1.75}
@@ -508,13 +507,19 @@ export default function LandingClient({
                           />
                           {mentor.schedules.length} slot tersedia
                         </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Star
-                            className="size-3.5 fill-[var(--warning)] text-[var(--warning)]"
-                            aria-hidden="true"
-                          />
-                          {mentor.rating.toFixed(1)}
-                        </span>
+                        {mentor.rating > 0 && mentor.totalSessions > 0 ? (
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Star
+                              className="size-3.5 fill-[var(--warning)] text-[var(--warning)]"
+                              aria-hidden="true"
+                            />
+                            {mentor.rating.toFixed(1)}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+                            Belum ada ulasan
+                          </span>
+                        )}
                       </div>
                       <Link
                         href="/mentors"
@@ -582,7 +587,7 @@ export default function LandingClient({
                     <Card key={quiz.id} className="flex flex-col p-4">
                       <div className="flex items-center justify-between gap-2">
                         <Badge>{quiz.category}</Badge>
-                        <span className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                        <span className="text-xs text-[var(--text-secondary)] tabular-nums">
                           {quiz.timeLimit} menit
                         </span>
                       </div>
@@ -590,7 +595,7 @@ export default function LandingClient({
                         {quiz.title}
                       </h3>
                       <div className="mt-auto flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs text-[var(--text-secondary)]">
-                        <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                        <span className="inline-flex items-center gap-1 tabular-nums">
                           <CircleHelp
                             className="size-3.5 text-[var(--accent)]"
                             strokeWidth={1.75}
@@ -661,7 +666,18 @@ export default function LandingClient({
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className="grid gap-10 md:grid-cols-12">
             <div className="md:col-span-4">
-              <PitutorLogo />
+              <div className="inline-flex items-center gap-1.5">
+                <Image
+                  src="/logo/pitutor.png"
+                  alt="Pitutor"
+                  width={32}
+                  height={32}
+                  className="size-8 shrink-0 object-contain"
+                />
+                <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+                  Pitutor
+                </span>
+              </div>
               <p className="mt-3 max-w-xs text-sm leading-relaxed text-[var(--text-secondary)]">
                 Platform belajar peer-to-peer mahasiswa untuk video course
                 kampus, mentoring 1-on-1, dan latihan bank soal.

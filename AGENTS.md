@@ -10,7 +10,7 @@ Panduan permanen untuk pengembangan dan pemeliharaan repository **Pitutor** (pla
 - **State & Async:** XState `5.31.1` (`@xstate/react`), TanStack React Query `5.100.10`, Server Actions
 - **Validation:** Zod `4.4.3`
 - **Upload Storage:** Supabase Storage (`@supabase/supabase-js`) untuk production, fallback `public/uploads` di local development
-- **Local Runtime:** Docker Compose (`pitutor-app` + `pitutor-db`, dev mode dengan `--webpack` dan `WATCHPACK_POLLING=true`)
+- **Local Runtime:** Docker Compose (`pitutor-app` + `pitutor-db`, Next.js 16 dev mode dengan Turbopack bawaan dan `NODE_OPTIONS=--max-old-space-size=3072`)
 
 ## 2. Hard Architectural Constraints
 1. **Autentikasi wajib Auth.js / NextAuth.** Jangan mengganti ke Clerk.

@@ -15,24 +15,38 @@ export function LearningFlowWidget() {
     <Card className="p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-bold uppercase text-slate-400">
+          <p className="text-xs font-semibold text-[var(--text-secondary)]">
             Course Statechart
           </p>
-          <h3 className="mt-2 text-xl font-black text-slate-950">
+          <h3 className="mt-1.5 text-lg font-bold text-[var(--text-primary)]">
             Flow belajar aktif
           </h3>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             State saat ini:{" "}
-            <span className="font-bold text-blue-700">{stateLabel}</span>
+            <span className="font-semibold text-[var(--accent)]">
+              {stateLabel}
+            </span>
           </p>
         </div>
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+        <div className="flex size-10 items-center justify-center rounded-lg bg-[var(--accent-subtle)] text-[var(--accent)]">
           {snapshot.matches("savingProgress") ? (
-            <Loader2 className="size-6 animate-spin" aria-hidden="true" />
+            <Loader2
+              className="size-5 animate-spin"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           ) : snapshot.matches("courseCompleted") ? (
-            <CheckCircle2 className="size-6" aria-hidden="true" />
+            <CheckCircle2
+              className="size-5"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           ) : (
-            <PlayCircle className="size-6" aria-hidden="true" />
+            <PlayCircle
+              className="size-5"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           )}
         </div>
       </div>

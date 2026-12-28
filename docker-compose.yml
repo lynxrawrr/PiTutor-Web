@@ -34,8 +34,8 @@ services:
       NEXTAUTH_URL: "http://localhost:3000"
       AUTH_TRUST_HOST: "true"
       NEXT_PUBLIC_APP_URL: "http://localhost:3000"
-      WATCHPACK_POLLING: "true"
-    command: ["npm", "run", "dev", "--", "--webpack", "--hostname", "0.0.0.0", "--port", "3000"]
+      NODE_OPTIONS: "--max-old-space-size=3072"
+    command: ["npm", "run", "dev", "--", "--hostname", "0.0.0.0", "--port", "3000"]
     ports:
       - "3000:3000"
     volumes:

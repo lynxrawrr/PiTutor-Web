@@ -1,4 +1,4 @@
-import { Eye, Plus } from "lucide-react";
+import { BookOpen, Eye, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { SubmitCourseReviewButton } from "@/components/tutor/submit-course-review-button";
@@ -15,74 +15,131 @@ export default async function TutorCoursesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-4xl font-black text-slate-950">My Courses</h1>
-          <p className="mt-2 text-slate-500">
-            Kelola course, lesson, preview, dan submit review admin.
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            My Courses
+          </h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Kelola course, tambah lesson, pratinjau materi, dan ajukan review
+            admin.
           </p>
         </div>
-        <Link
-          href="/dashboard/tutor/courses/new"
-          className={buttonVariants({ size: "lg" })}
-        >
-          <Plus className="size-5" />
-          Create Course
+        <Link href="/dashboard/tutor/courses/new" className={buttonVariants()}>
+          <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          Buat Course
         </Link>
       </div>
 
       <Card className="overflow-hidden">
-        <div className="grid grid-cols-[1fr_150px_170px_180px] border-b border-slate-100 bg-slate-50 px-6 py-4 text-sm font-black text-slate-500">
-          <span>Course</span>
-          <span>Status</span>
-          <span>Lesson</span>
-          <span>Aksi</span>
-        </div>
-        {courses.map((course) => (
-          <div
-            key={course.id}
-            className="grid grid-cols-[1fr_150px_170px_180px] items-center border-b border-slate-100 px-6 py-5 last:border-b-0"
-          >
-            <div>
-              <h2 className="font-black text-slate-950">{course.title}</h2>
-              <p className="mt-1 text-sm text-slate-500">{course.category}</p>
-            </div>
-            <Badge
-              variant={
-                course.status === "PUBLISHED"
-                  ? "green"
-                  : course.status === "WAITING_REVIEW"
-                    ? "orange"
-                    : "slate"
-              }
-            >
-              {formatStatus(course.status)}
-            </Badge>
-            <span className="font-bold text-slate-600">
-              {course.lessons.length} lesson
-            </span>
-            <div className="flex gap-2">
-              <Link
-                href={`/dashboard/tutor/courses/${course.slug}`}
-                className={buttonVariants({ variant: "secondary", size: "icon" })}
-                aria-label="Preview"
-              >
-                <Eye className="size-4" />
-              </Link>
-              <Link
-                href={`/dashboard/tutor/courses/${course.slug}/lessons/new`}
-                className={buttonVariants({ variant: "secondary", size: "icon" })}
-                aria-label="Tambah lesson"
-              >
-                <Plus className="size-4" />
-              </Link>
-              <SubmitCourseReviewButton
-                courseId={course.id}
-                disabled={course.status === "WAITING_REVIEW"}
-              />
-            </div>
+        {courses.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
+                <tr>
+                  <th className="px-5 py-3">Course</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3">Lesson</th>
+                  <th className="px-5 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)]">
+                {courses.map((course) => (
+                  <tr
+                    key={course.id}
+                    className="transition-colors hover:bg-[var(--surface-subtle)]/60"
+                  >
+                    <td className="px-5 py-4">
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {course.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        {course.category}
+                      </p>
+                    </td>
+                    <td className="px-5 py-4">
+                      <Badge
+                        variant={
+                          course.status === "PUBLISHED"
+                            ? "green"
+                            : course.status === "WAITING_REVIEW"
+                              ? "orange"
+                              : course.status === "REJECTED"
+                                ? "red"
+                                : "slate"
+                        }
+                      >
+                        {formatStatus(course.status)}
+                      </Badge>
+                    </td>
+                    <td className="px-5 py-4 text-xs text-[var(--text-secondary)] tabular-nums">
+                      {course.lessons.length} lesson
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center justify-end gap-2">
+                        <Link
+                          href={`/dashboard/tutor/courses/${course.slug}`}
+                          className={buttonVariants({
+                            variant: "secondary",
+                            size: "icon",
+                            className: "min-h-10 min-w-10",
+                          })}
+                          aria-label={`Preview ${course.title}`}
+                        >
+                          <Eye
+                            className="size-4"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        </Link>
+                        <Link
+                          href={`/dashboard/tutor/courses/${course.slug}/lessons/new`}
+                          className={buttonVariants({
+                            variant: "secondary",
+                            size: "icon",
+                            className: "min-h-10 min-w-10",
+                          })}
+                          aria-label={`Tambah lesson untuk ${course.title}`}
+                        >
+                          <Plus
+                            className="size-4"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        </Link>
+                        <SubmitCourseReviewButton
+                          courseId={course.id}
+                          disabled={course.status === "WAITING_REVIEW"}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        ))}
+        ) : (
+          <div className="p-10 text-center">
+            <BookOpen
+              className="mx-auto size-8 text-[var(--text-secondary)]"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
+              Belum ada course dibuat
+            </p>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Buat course pertama Anda untuk mulai menambahkan materi video
+              embed.
+            </p>
+            <Link
+              href="/dashboard/tutor/courses/new"
+              className={buttonVariants({ size: "sm", className: "mt-4" })}
+            >
+              Buat Course Pertama
+            </Link>
+          </div>
+        )}
       </Card>
     </div>
   );

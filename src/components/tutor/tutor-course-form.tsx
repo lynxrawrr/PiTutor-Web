@@ -34,6 +34,9 @@ type TutorCourseFormProps = {
   };
 };
 
+const inputClassName =
+  "mt-1.5 h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent)]/20";
+
 export function TutorCourseForm({
   mode,
   courseId,
@@ -103,11 +106,11 @@ export function TutorCourseForm({
 
         if (initialData?.id) {
           await updateCourse({ ...courseData, courseId: initialData.id });
-          toast.success("Course berhasil diperbarui!");
+          toast.success("Course berhasil diperbarui.");
           router.push(`/dashboard/tutor/courses/${initialData.id}`);
         } else {
           const course = await createCourse(courseData);
-          toast.success("Course berhasil dibuat!");
+          toast.success("Course berhasil dibuat.");
           router.push(`/dashboard/tutor/courses/${course.id}`);
         }
       } else {
@@ -121,12 +124,12 @@ export function TutorCourseForm({
 
         if (initialData?.id) {
           await updateLesson({ ...lessonData, lessonId: initialData.id });
-          toast.success("Materi berhasil diperbarui!");
+          toast.success("Materi berhasil diperbarui.");
           router.push(`/dashboard/tutor/courses/${initialData.courseId}`);
         } else {
           if (!courseId) throw new Error("Course tidak ditemukan.");
           await createLesson(courseId, lessonData);
-          toast.success("Materi berhasil ditambahkan!");
+          toast.success("Materi berhasil ditambahkan.");
           router.push(`/dashboard/tutor/courses/${courseId}`);
         }
       }
@@ -141,60 +144,72 @@ export function TutorCourseForm({
   }
 
   return (
-    <Card className="mx-auto max-w-3xl p-7 shadow-xl shadow-blue-600/5">
+    <Card className="mx-auto max-w-3xl p-6 sm:p-8">
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <p className="text-sm font-black uppercase tracking-widest text-blue-600">
+          <p className="text-xs font-semibold text-[var(--accent)]">
             {mode === "course" ? "Master Course" : "Lesson Module"}
           </p>
-          <h1 className="mt-2 text-3xl font-black text-slate-950">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             {initialData ? "Edit" : mode === "course" ? "Rancang" : "Tambah"}{" "}
             {mode === "course" ? "Course" : "Materi"}
           </h1>
         </div>
 
         <div className="space-y-4">
-          <label className="block">
-            <span className="text-sm font-bold text-slate-600">
+          <div>
+            <label
+              htmlFor="tutor-form-title"
+              className="block text-sm font-medium text-[var(--text-primary)]"
+            >
               {mode === "course" ? "Judul Course" : "Judul Materi"}
-            </span>
+            </label>
             <input
+              id="tutor-form-title"
               name="title"
               required
               defaultValue={initialData?.title}
-              className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+              className={inputClassName}
               placeholder={
                 mode === "course"
                   ? "Contoh: Struktur Data Dasar"
                   : "Contoh: Pengenalan Array"
               }
             />
-          </label>
+          </div>
 
-          <label className="block">
-            <span className="text-sm font-bold text-slate-600">
+          <div>
+            <label
+              htmlFor="tutor-form-description"
+              className="block text-sm font-medium text-[var(--text-primary)]"
+            >
               Deskripsi Singkat
-            </span>
+            </label>
             <textarea
+              id="tutor-form-description"
               name="description"
               required
               defaultValue={initialData?.description}
-              className="mt-2 min-h-32 w-full rounded-2xl border border-slate-200 bg-slate-50/30 p-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+              className="mt-1.5 min-h-28 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent)]/20"
               placeholder="Tuliskan ringkasan materi dan target pembelajaran."
             />
-          </label>
+          </div>
 
           {mode === "course" ? (
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="block">
-                <span className="text-sm font-bold text-slate-600">
+              <div>
+                <label
+                  htmlFor="tutor-form-category"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
+                >
                   Kategori
-                </span>
+                </label>
                 <select
+                  id="tutor-form-category"
                   name="category"
                   required
                   defaultValue={initialData?.category}
-                  className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                  className={inputClassName}
                 >
                   <option value="">Pilih Kategori</option>
                   {COURSE_CATEGORIES.map((cat) => (
@@ -203,120 +218,150 @@ export function TutorCourseForm({
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="block">
-                <span className="text-sm font-bold text-slate-600">
+              </div>
+              <div>
+                <label
+                  htmlFor="tutor-form-level"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
+                >
                   Tingkat Kesulitan
-                </span>
+                </label>
                 <select
+                  id="tutor-form-level"
                   name="level"
                   defaultValue={initialData?.level}
-                  className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                  className={inputClassName}
                 >
                   <option value="BEGINNER">Pemula (Beginner)</option>
                   <option value="INTERMEDIATE">Menengah (Intermediate)</option>
                   <option value="ADVANCED">Mahir (Advanced)</option>
                 </select>
-              </label>
-              <label className="block md:col-span-2">
-                <span className="text-sm font-bold text-slate-600">
-                  Thumbnail Course (Upload Foto)
-                </span>
+              </div>
+              <div className="md:col-span-2">
+                <label
+                  htmlFor="tutor-form-thumbnail"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
+                >
+                  Thumbnail Course (PNG, JPEG, WEBP maks. 5 MB)
+                </label>
                 <input
+                  id="tutor-form-thumbnail"
                   name="thumbnailFile"
                   type="file"
-                  accept="image/*"
-                  className="mt-2 block w-full text-sm text-slate-500 file:mr-4 file:rounded-xl file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="mt-1.5 block w-full text-sm text-[var(--text-secondary)] file:mr-4 file:rounded-lg file:border-0 file:bg-[var(--accent-subtle)] file:px-4 file:py-2 file:text-xs file:font-semibold file:text-[var(--accent)] hover:file:opacity-90"
                 />
                 <input
                   name="thumbnailUrl"
                   type="hidden"
                   defaultValue={initialData?.thumbnailUrl ?? ""}
                 />
-              </label>
+              </div>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="block">
-                <span className="text-sm font-bold text-slate-600">
-                  YouTube Video URL
-                </span>
+              <div className="md:col-span-2">
+                <label
+                  htmlFor="tutor-form-video-url"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
+                >
+                  URL Video Embed (YouTube, Vimeo, Google Drive, atau Embed)
+                </label>
                 <input
+                  id="tutor-form-video-url"
                   name="videoUrl"
                   required
                   type="url"
                   defaultValue={initialData?.videoUrl}
-                  className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
-                  placeholder="https://www.youtube.com/watch?v=..."
+                  className={inputClassName}
+                  placeholder="https://www.youtube.com/watch?v=... atau https://drive.google.com/file/d/.../view"
                 />
-              </label>
-              <label className="block">
-                <span className="text-sm font-bold text-slate-600">
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  Jika memakai Google Drive, pastikan akses file diatur ke
+                  &quot;Anyone with the link&quot;.
+                </p>
+              </div>
+              <div>
+                <label
+                  htmlFor="tutor-form-order"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
+                >
                   Urutan Tampil
-                </span>
+                </label>
                 <input
+                  id="tutor-form-order"
                   name="order"
                   required
                   type="number"
                   min={1}
                   defaultValue={initialData?.order ?? 1}
-                  className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                  className={`${inputClassName} tabular-nums`}
                 />
-              </label>
-              <label className="block md:col-span-2">
-                <span className="text-sm font-bold text-slate-600">
-                  Module File (PDF/Docs)
-                </span>
+              </div>
+              <div>
+                <label
+                  htmlFor="tutor-form-duration"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
+                >
+                  Durasi (Menit)
+                </label>
                 <input
+                  id="tutor-form-duration"
+                  name="duration"
+                  required
+                  type="number"
+                  min={1}
+                  defaultValue={initialData?.duration ?? 15}
+                  className={`${inputClassName} tabular-nums`}
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label
+                  htmlFor="tutor-form-module-file"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
+                >
+                  File Modul (PDF, maks. 10 MB)
+                </label>
+                <input
+                  id="tutor-form-module-file"
                   name="moduleFile"
                   type="file"
-                  accept=".pdf,.doc,.docx"
-                  className="mt-2 block w-full text-sm text-slate-500 file:mr-4 file:rounded-xl file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                  accept="application/pdf,.pdf"
+                  className="mt-1.5 block w-full text-sm text-[var(--text-secondary)] file:mr-4 file:rounded-lg file:border-0 file:bg-[var(--accent-subtle)] file:px-4 file:py-2 file:text-xs file:font-semibold file:text-[var(--accent)] hover:file:opacity-90"
                 />
                 <input
                   name="moduleUrl"
                   type="hidden"
                   defaultValue={initialData?.moduleUrl ?? ""}
                 />
-              </label>
-              <label className="block">
-                <span className="text-sm font-bold text-slate-600">
-                  Durasi (Menit)
-                </span>
-                <input
-                  name="duration"
-                  required
-                  type="number"
-                  min={1}
-                  defaultValue={initialData?.duration ?? 15}
-                  className="mt-2 h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/30 px-4 font-medium outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
-                />
-              </label>
+              </div>
             </div>
           )}
         </div>
 
         {error ? (
-          <div className="rounded-2xl bg-red-50 p-4 text-sm font-bold text-red-600 ring-1 ring-red-100">
+          <div
+            role="alert"
+            className="rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-subtle)] p-3.5 text-xs font-medium text-[var(--danger)]"
+          >
             {error}
           </div>
         ) : null}
 
-        <Button
-          type="submit"
-          size="lg"
-          className="w-full shadow-xl shadow-blue-600/20"
-          disabled={saving}
-        >
+        <Button type="submit" size="lg" className="w-full" disabled={saving}>
           {saving ? (
-            <Loader2 className="size-5 animate-spin" />
+            <Loader2
+              className="size-4 animate-spin"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           ) : (
-            <Plus className="size-5" />
+            <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
           )}
           {initialData
             ? "Simpan Perubahan"
             : mode === "course"
-              ? "Publikasikan Course"
+              ? "Simpan Course"
               : "Simpan Materi"}
         </Button>
       </form>

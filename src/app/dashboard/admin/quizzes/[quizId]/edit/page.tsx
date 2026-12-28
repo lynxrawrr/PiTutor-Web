@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { QuizBuilderForm } from "@/components/admin/quiz-builder-form";
+import { Card } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -30,7 +31,6 @@ export default async function AdminEditQuizPage({
     notFound();
   }
 
-  // Transform to draft questions for the form
   const initialQuestions = quiz.questions.map((q) => ({
     prompt: q.prompt,
     explanation: q.explanation ?? "",
@@ -52,19 +52,23 @@ export default async function AdminEditQuizPage({
     <div className="space-y-6">
       <Link
         href="/dashboard/admin/quizzes"
-        className="inline-flex items-center gap-2 font-bold text-slate-500 hover:text-slate-950 transition-colors"
+        className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
         Kembali ke Daftar Quiz
       </Link>
-      
-      <div className="rounded-3xl bg-white p-8 shadow-xl shadow-slate-200/50">
-        <h1 className="text-3xl font-black text-slate-950">Edit Quiz</h1>
-        <p className="mt-2 text-slate-500">Sesuaikan pertanyaan atau pengaturan quiz ini.</p>
-        <div className="mt-8">
+
+      <Card className="p-6 sm:p-8">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          Edit Quiz
+        </h1>
+        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+          Sesuaikan pertanyaan, pilihan jawaban, atau durasi quiz ini.
+        </p>
+        <div className="mt-6">
           <QuizBuilderForm initialData={initialData} />
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -68,6 +68,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   async function signInWithCredentials(
     nextEmail = email,
     nextPassword = password,
+    options?: { toastMessage?: string },
   ) {
     setIsPending(true);
     setMessage(null);
@@ -83,11 +84,13 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     if (response?.error) {
       setMessage("Email atau password tidak sesuai.");
-      toast.error("Masuk gagal. Cek email dan password.");
+      toast.error("Masuk gagal. Cek email dan password.", { id: "auth-toast" });
       return;
     }
 
-    toast.success("Berhasil masuk.");
+    toast.success(options?.toastMessage ?? "Berhasil masuk.", {
+      id: "auth-toast",
+    });
     router.replace(callbackUrl);
     router.refresh();
   }
@@ -97,7 +100,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     if (isSignUp && password !== confirmPassword) {
       setMessage("Konfirmasi password tidak cocok.");
-      toast.error("Password tidak sama.");
+      toast.error("Password tidak sama.", { id: "auth-toast" });
       return;
     }
 
@@ -131,13 +134,14 @@ export function AuthForm({ mode }: AuthFormProps) {
       const msg = payload?.message ?? "Pendaftaran gagal.";
       setIsPending(false);
       setMessage(msg);
-      toast.error(msg);
+      toast.error(msg, { id: "auth-toast" });
       return;
     }
 
     setIsPending(false);
-    toast.success("Pendaftaran berhasil.");
-    await signInWithCredentials(email, password);
+    await signInWithCredentials(email, password, {
+      toastMessage: "Akun berhasil dibuat. Selamat datang di Pitutor.",
+    });
   }
 
   return (

@@ -1,9 +1,9 @@
+import Image from "next/image";
 import { ArrowLeft, BookOpen, CheckCircle2, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AuthForm } from "@/components/auth/auth-form";
-import { PitutorLogo } from "@/components/common/pitutor-logo";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -31,7 +31,19 @@ export default async function SignUpPage() {
           </div>
 
           <div className="my-12 max-w-md">
-            <PitutorLogo />
+            <div className="inline-flex items-center gap-1.5">
+              <Image
+                src="/logo/pitutor.png"
+                alt="Pitutor"
+                width={32}
+                height={32}
+                priority
+                className="size-8 shrink-0 object-contain"
+              />
+              <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+                Pitutor
+              </span>
+            </div>
             <h2 className="mt-8 text-3xl font-bold tracking-tight text-[var(--text-primary)] xl:text-4xl">
               Mulai belajar sebagai Learner atau berbagi materi sebagai Tutor.
             </h2>
@@ -64,8 +76,22 @@ export default async function SignUpPage() {
         {/* Right Side: Form */}
         <section className="flex w-full flex-col justify-between bg-[var(--canvas)] p-6 sm:p-12 lg:w-[480px] xl:w-[520px] xl:p-16">
           <div className="flex items-center justify-between lg:hidden">
-            <Link href="/" aria-label="Beranda Pitutor">
-              <PitutorLogo />
+            <Link
+              href="/"
+              aria-label="Beranda Pitutor"
+              className="inline-flex items-center gap-1.5"
+            >
+              <Image
+                src="/logo/pitutor.png"
+                alt="Pitutor"
+                width={32}
+                height={32}
+                priority
+                className="size-8 shrink-0 object-contain"
+              />
+              <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+                Pitutor
+              </span>
             </Link>
             <ThemeToggle />
           </div>

@@ -1,5 +1,6 @@
-import { User, ArrowLeft } from "lucide-react";
+import { ArrowLeft, User } from "lucide-react";
 import Link from "next/link";
+
 import { ProfileForm } from "@/components/dashboard/profile-form";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -15,23 +16,27 @@ export default async function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <Link
           href="/dashboard"
-          className="mb-8 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-blue-600 transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
         >
-          <ArrowLeft className="size-3" />
+          <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
           Kembali ke Dashboard
         </Link>
 
-        <h1 className="text-4xl font-black text-slate-950 flex items-center gap-4">
-          <User className="size-10 text-blue-600" />
+        <h1 className="mt-4 flex items-center gap-3 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          <User
+            className="size-7 text-[var(--accent)]"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           Pengaturan Profil
         </h1>
-        <p className="mt-2 text-slate-500 font-medium">
-          Kelola informasi akun Anda di sini. Perubahan akan langsung berdampak
-          pada seluruh platform.
+        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+          Kelola informasi akun Anda di sini. Perubahan langsung diterapkan di
+          seluruh dashboard.
         </p>
       </div>
 
