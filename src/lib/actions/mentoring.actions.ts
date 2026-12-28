@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { requireRole } from "@/lib/auth";
+import { requireRole, type CurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   bookingSchema,
@@ -27,6 +27,58 @@ const updateScheduleSchema = z
       path: ["endsAt"],
     },
   );
+
+const submitMentorReviewSchema = z.object({
+  rating: z.coerce.number().int().min(1).max(5),
+  review: z.string().trim().max(2000).optional(),
+});
+
+async function assertScheduleOwnership(scheduleId: string, user: CurrentUser) {
+  const schedule = await prisma.mentorSchedule.findUnique({
+    where: { id: scheduleId },
+    select: {
+      id: true,
+      tutor: {
+        select: { userId: true },
+      },
+    },
+  });
+
+  if (!schedule) {
+    throw new Error("Jadwal mentoring tidak ditemukan.");
+  }
+
+  if (user.role !== "ADMIN" && schedule.tutor.userId !== user.id) {
+    throw new Error("Anda tidak memiliki akses untuk mengubah jadwal ini.");
+  }
+
+  return schedule;
+}
+
+async function assertBookingTutorOwnership(
+  bookingId: string,
+  user: CurrentUser,
+) {
+  const booking = await prisma.mentoringBooking.findUnique({
+    where: { id: bookingId },
+    select: {
+      id: true,
+      tutor: {
+        select: { userId: true },
+      },
+    },
+  });
+
+  if (!booking) {
+    throw new Error("Booking mentoring tidak ditemukan.");
+  }
+
+  if (user.role !== "ADMIN" && booking.tutor.userId !== user.id) {
+    throw new Error("Anda tidak memiliki akses untuk mengelola booking ini.");
+  }
+
+  return booking;
+}
 
 export async function createMentorSchedule(input: CreateScheduleInput) {
   const user = await requireRole(["TUTOR", "ADMIN"]);
@@ -55,8 +107,9 @@ export async function updateMentorSchedule(
   scheduleId: string,
   input: Partial<CreateScheduleInput>,
 ) {
-  await requireRole(["TUTOR", "ADMIN"]);
+  const user = await requireRole(["TUTOR", "ADMIN"]);
   const data = updateScheduleSchema.parse(input);
+  await assertScheduleOwnership(scheduleId, user);
 
   const schedule = await prisma.mentorSchedule.update({
     where: { id: scheduleId },
@@ -92,7 +145,8 @@ export async function bookMentoringSession(input: BookingInput) {
 }
 
 export async function acceptBooking(bookingId: string, meetingUrl?: string) {
-  await requireRole(["TUTOR", "ADMIN"]);
+  const user = await requireRole(["TUTOR", "ADMIN"]);
+  await assertBookingTutorOwnership(bookingId, user);
 
   const booking = await prisma.mentoringBooking.update({
     where: { id: bookingId },
@@ -107,7 +161,8 @@ export async function acceptBooking(bookingId: string, meetingUrl?: string) {
 }
 
 export async function rejectBooking(bookingId: string, reason?: string) {
-  await requireRole(["TUTOR", "ADMIN"]);
+  const user = await requireRole(["TUTOR", "ADMIN"]);
+  await assertBookingTutorOwnership(bookingId, user);
 
   const booking = await prisma.mentoringBooking.update({
     where: { id: bookingId },
@@ -122,7 +177,8 @@ export async function rejectBooking(bookingId: string, reason?: string) {
 }
 
 export async function completeBooking(bookingId: string) {
-  await requireRole(["TUTOR", "ADMIN"]);
+  const user = await requireRole(["TUTOR", "ADMIN"]);
+  await assertBookingTutorOwnership(bookingId, user);
 
   const booking = await prisma.mentoringBooking.update({
     where: { id: bookingId },
@@ -138,13 +194,35 @@ export async function submitMentorReview(
   bookingId: string,
   input: { rating: number; review?: string },
 ) {
-  await requireRole(["LEARNER"]);
+  const user = await requireRole(["LEARNER"]);
+  const data = submitMentorReviewSchema.parse(input);
+
+  const existingBooking = await prisma.mentoringBooking.findUnique({
+    where: { id: bookingId },
+    select: {
+      id: true,
+      learnerId: true,
+      status: true,
+    },
+  });
+
+  if (!existingBooking) {
+    throw new Error("Booking mentoring tidak ditemukan.");
+  }
+
+  if (existingBooking.learnerId !== user.id) {
+    throw new Error("Anda tidak memiliki akses untuk memberi review sesi ini.");
+  }
+
+  if (existingBooking.status !== "COMPLETED") {
+    throw new Error("Review hanya dapat diberikan setelah sesi mentoring selesai.");
+  }
 
   const booking = await prisma.mentoringBooking.update({
     where: { id: bookingId },
     data: {
-      rating: input.rating,
-      review: input.review,
+      rating: data.rating,
+      review: data.review,
       reviewedAt: new Date(),
     },
   });

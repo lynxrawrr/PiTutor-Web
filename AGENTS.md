@@ -1,243 +1,50 @@
-Saya ingin membangun web app bernama Pitutor menggunakan Next.js App Router.
+# AGENTS.md — Pitutor Engineering Guidelines
 
-Project ini langsung dieksekusi menjadi MVP full, bukan hanya brainstorming/foundation.
+Panduan permanen untuk pengembangan dan pemeliharaan repository **Pitutor** (platform peer-to-peer learning untuk mahasiswa).
 
-TECH STACK:
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- shadcn/ui
-- Prisma ORM
-- PostgreSQL
-- Auth.js / NextAuth
-- XState
-- React Query
-- Zod
-- Supabase Storage opsional untuk thumbnail/avatar/module PDF
-- Video course menggunakan embed URL, bukan upload video
+## 1. Project Snapshot
+- **Framework:** Next.js `16.2.6` (App Router), React `19.2.4`, TypeScript `5`
+- **Styling & UI:** Tailwind CSS `4`, shadcn/ui-style primitives (`src/components/ui/`), Lucide Icons, Framer Motion
+- **Database:** PostgreSQL + Prisma ORM `7.8.0` (`@prisma/adapter-pg`, `pg`)
+- **Auth:** Auth.js / `next-auth` v5 beta (JWT session, Credentials provider)
+- **State & Async:** XState `5.31.1` (`@xstate/react`), TanStack React Query `5.100.10`, Server Actions
+- **Validation:** Zod `4.4.3`
+- **Upload Storage:** Supabase Storage (`@supabase/supabase-js`) untuk production, fallback `public/uploads` di local development
+- **Local Runtime:** Docker Compose (`pitutor-app` + `pitutor-db`, dev mode dengan `--webpack` dan `WATCHPACK_POLLING=true`)
 
-AUTH:
-Gunakan Auth.js / NextAuth, bukan Clerk.
+## 2. Hard Architectural Constraints
+1. **Autentikasi wajib Auth.js / NextAuth.** Jangan mengganti ke Clerk.
+2. **Video course wajib menggunakan embed URL**, bukan upload file video. Provider yang didukung enum `VideoProvider`: `YOUTUBE`, `VIMEO`, `GOOGLE_DRIVE`, `CUSTOM_EMBED`.
+3. **Role-Based Access ketat:**
+   - `LEARNER` hanya akses `/dashboard/learner`
+   - `TUTOR` hanya akses `/dashboard/tutor` (tutor baru yang belum `verified` diarahkan ke `/dashboard/tutor/pending`)
+   - `ADMIN` hanya akses `/dashboard/admin`
+   - Belum login diarahkan ke `/sign-in`; belum memilih role diarahkan ke `/onboarding`.
+4. **XState wajib digunakan secara nyata di komponen** untuk tiga alur utama:
+   - `src/lib/machines/course-learning.machine.ts`
+   - `src/lib/machines/mentoring-booking.machine.ts`
+   - `src/lib/machines/quiz.machine.ts`
+5. **Validasi input wajib menggunakan Zod** di server action dan API route.
+6. **Hindari data hardcode** bila data dapat diambil dari Prisma.
+7. **Jangan menghapus struktur existing** (file, route, atau dokumentasi lama di `docs/`) tanpa alasan yang jelas dan persetujuan user.
+8. **Setiap mutasi data wajib memverifikasi ownership/role**, bukan sekadar mengecek role.
 
-Auth requirement:
-- Setup Auth.js.
-- Gunakan Prisma Adapter jika cocok.
-- Buat model User, Account, Session, VerificationToken sesuai kebutuhan Auth.js.
-- Tambahkan field role pada User: LEARNER, TUTOR, ADMIN.
-- Setelah register/login pertama, user diarahkan ke onboarding untuk memilih role.
-- Role-based access:
-  - LEARNER hanya bisa akses /dashboard/learner
-  - TUTOR hanya bisa akses /dashboard/tutor
-  - ADMIN hanya bisa akses /dashboard/admin
-- Jika belum login, redirect ke sign-in.
-- Jika role belum dipilih, redirect ke onboarding.
+## 3. Single Source of Truth
+- **Aturan UI, warna, tipografi, layout, dan performa visual:** wajib mengacu ke [DESIGN.md](./DESIGN.md).
+- **Status progres & antrean kerja:** wajib mengacu ke [docs/PROGRESS.md](./docs/PROGRESS.md).
+- **Detail checklist per track:**
+  - Keamanan, bug, performa, notifikasi, lint: [docs/01-security-bugfixes.md](./docs/01-security-bugfixes.md)
+  - Refactor UI per fase: [docs/02-ui-refactor.md](./docs/02-ui-refactor.md)
+  - Backlog fitur baru (deferred): [docs/03-feature-backlog.md](./docs/03-feature-backlog.md)
+- Dokumentasi arsitektur lama tetap dipertahankan di `docs/` (`STATECHARTS.md`, `ASYNC_REACTIVE.md`, `DATABASE_SCHEMA.md`, `DEPLOYMENT.md`, dll.).
 
-CORE FEATURES:
-1. Landing Page
-2. Auth.js sign-in/sign-up
-3. Onboarding role
-4. Learner Dashboard
-5. Tutor Dashboard
-6. Admin Dashboard
-7. Online Course berbasis video embed
-8. Course enrollment
-9. Course learning page
-10. Lesson progress tracking
-11. Mentoring booking
-12. Tutor schedule management
-13. Bank soal / quiz
-14. Admin course review
-
-COURSE LEARNING:
-- Course berbasis video embed.
-- Tutor input YouTube URL.
-- Sistem convert menjadi embed URL.
-- Learner menonton video lewat iframe.
-- Learner klik Mark as Complete.
-- Progress tersimpan ke database.
-- Progress bar update reaktif.
-- Jika semua lesson selesai, enrollment menjadi COMPLETED.
-
-STATECHART:
-Gunakan XState secara nyata pada:
-1. Course Learning Flow
-2. Mentoring Booking Flow
-3. Quiz Flow
-
-ASYNC/REACTIVE:
-Gunakan React Query untuk:
-- Fetch course list
-- Fetch course detail
-- Enroll course
-- Mark lesson complete
-- Fetch mentor list
-- Submit booking
-- Tutor accept/reject booking
-- Fetch quiz questions
-- Submit quiz attempt
-
-DATABASE:
-Gunakan Prisma + PostgreSQL.
-
-Model minimal:
-- User
-- Account
-- Session
-- VerificationToken
-- LearnerProfile
-- TutorProfile
-- Course
-- Lesson
-- Enrollment
-- LessonProgress
-- MentorSchedule
-- MentoringBooking
-- Quiz
-- Question
-- QuestionOption
-- QuizAttempt
-- CourseReviewLog
-
-ENUM:
-- Role: LEARNER, TUTOR, ADMIN
-- CourseStatus: DRAFT, WAITING_REVIEW, PUBLISHED, REJECTED
-- VideoProvider: YOUTUBE, VIMEO, GOOGLE_DRIVE, CUSTOM_EMBED
-- EnrollmentStatus: ACTIVE, COMPLETED
-- BookingStatus: PENDING, ACCEPTED, REJECTED, COMPLETED, CANCELLED
-- CourseLevel: BEGINNER, INTERMEDIATE, ADVANCED
-
-IMPLEMENT FULL MVP:
-Tolong langsung implementasikan semua phase berikut secara berurutan:
-
-PHASE 1 — Setup Foundation
-- Install dan setup dependencies.
-- Setup Prisma.
-- Setup Auth.js.
-- Setup shadcn/ui.
-- Setup React Query provider.
-- Setup env example.
-- Setup Prisma client.
-- Setup protected routes.
-- Setup role-based dashboard layout.
-
-PHASE 2 — Database
-- Buat schema.prisma lengkap.
-- Buat migration-ready schema.
-- Buat seed data dummy untuk course, lesson, mentor, quiz.
-- Pastikan relasi database rapi.
-
-PHASE 3 — Auth.js
-- Setup Auth.js config.
-- Setup Prisma Adapter.
-- Buat sign-in page.
-- Buat onboarding role page.
-- Buat helper getCurrentUser.
-- Buat middleware/protection untuk route dashboard.
-
-PHASE 4 — State Machines
-Buat:
-- lib/machines/course-learning.machine.ts
-- lib/machines/mentoring-booking.machine.ts
-- lib/machines/quiz.machine.ts
-
-PHASE 5 — Video Embed
-Buat:
-- lib/utils/video.ts
-- detectVideoProvider()
-- getYoutubeEmbedUrl()
-- getVideoEmbedUrl()
-- components/video/video-embed-player.tsx
-
-PHASE 6 — Course Module
-Implement:
-- Course list
-- Course detail
-- Enroll course
-- Course learning page
-- Lesson sidebar
-- Video player
-- Mark as complete
-- Progress bar
-- Completed state
-
-PHASE 7 — Tutor Module
-Implement:
-- Tutor dashboard
-- Create course
-- Add lesson with YouTube URL
-- Preview course
-- Submit course for review
-- Manage schedules
-- Accept/reject booking
-
-PHASE 8 — Mentoring Module
-Implement:
-- Mentor list
-- Mentor profile
-- Schedule picker
-- Booking form
-- Booking status
-- Mentoring statechart integration
-
-PHASE 9 — Quiz Module
-Implement:
-- Quiz category
-- Quiz session
-- Answer question
-- Review answers
-- Submit quiz
-- Result page
-- Discussion panel
-- Quiz statechart integration
-
-PHASE 10 — Admin Module
-Implement:
-- Admin dashboard
-- User list
-- Course review
-- Approve/reject course
-- Tutor verification
-
-PHASE 11 — UI
-Gunakan style:
-- Modern EdTech Dashboard
-- Clean
-- Friendly
-- Soft
-- Blue-green accent
-- Rounded-2xl cards
-- Responsive
-- shadcn/ui components
-
-PHASE 12 — Documentation
-Buat:
-- README.md
-- docs/statecharts.md
-- docs/async-reactive.md
-- docs/database-schema.md
-- docs/authjs-setup.md
-- docs/how-to-run.md
-
-IMPORTANT RULES:
-- Jangan pakai Clerk.
-- Gunakan Auth.js / NextAuth.
-- Jangan upload video ke Supabase untuk MVP.
-- Video course wajib pakai embed URL.
-- Minimal support YouTube embed.
-- Jangan hardcode jika bisa pakai Prisma.
-- Gunakan reusable components.
-- Gunakan Zod untuk validasi.
-- Gunakan loading, error, success state.
-- Gunakan XState di komponen, bukan hanya file dummy.
-- Langsung eksekusi full MVP sampai selesai.
-- Jika ada struktur project yang sudah ada, jangan hapus tanpa alasan.
-- Jika ada konflik, prioritaskan arsitektur yang rapi dan project bisa jalan.
-
-START NOW:
-1. Inspect project.
-2. Install dependencies yang dibutuhkan.
-3. Implement schema Prisma.
-4. Implement Auth.js.
-5. Implement semua fitur MVP sesuai phase.
-6. Jalankan lint/typecheck jika tersedia.
-7. Perbaiki error sampai project siap dijalankan.
+## 4. Agent Execution & Progress Rules (Wajib)
+1. **Patuhi mode sesi:** Jika user meminta mode planning, audit, atau dokumentasi, **dilarang mengubah kode di `src/` atau `prisma/`**.
+2. **Kerjakan per batch kecil** sesuai ID checklist (`SEC-01`, `BUG-01`, `UI-A1`, dll.). Jangan mencampur bugfix keamanan, refactor UI, dan fitur baru dalam satu perubahan kecuali diminta eksplisit.
+3. **Update progres setiap kali task selesai:**
+   - Ubah checkbox di file `docs/0X-*.md` terkait: `[ ]` -> `[/]` -> `[x]` (atau `[!]` jika terblokir).
+   - Perbarui ringkasan angka dan tabel Change Log di `docs/PROGRESS.md`.
+4. **Verifikasi wajib sebelum melaporkan selesai** pada setiap perubahan kode:
+   - Jalankan `npx tsc --noEmit` (di host atau via `docker compose exec -T app npx tsc --noEmit`).
+   - Jalankan `npm run lint` (via `docker compose exec -T app npm run lint`).
+   - Catat hasil verifikasi dan tes manual singkat di `docs/PROGRESS.md`.

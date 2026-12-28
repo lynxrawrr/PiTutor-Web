@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { requireRole } from "@/lib/auth";
+import { requireRole, type CurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   createCourseSchema,
@@ -21,6 +21,66 @@ const updateCourseSchema = createCourseSchema.partial().extend({
 const updateLessonSchema = createLessonSchema.partial().extend({
   lessonId: z.string().min(1),
 });
+
+const markLessonCompleteSchema = z.object({
+  enrollmentId: z.string().min(1),
+  lessonId: z.string().min(1),
+});
+
+const submitCourseRatingSchema = z.object({
+  enrollmentId: z.string().min(1),
+  rating: z.coerce.number().int().min(1).max(5),
+  review: z.string().trim().max(2000).optional(),
+});
+
+async function assertCourseOwnership(courseId: string, user: CurrentUser) {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: {
+      id: true,
+      tutor: {
+        select: { userId: true },
+      },
+    },
+  });
+
+  if (!course) {
+    throw new Error("Course tidak ditemukan.");
+  }
+
+  if (user.role !== "ADMIN" && course.tutor.userId !== user.id) {
+    throw new Error("Anda tidak memiliki akses untuk mengubah course ini.");
+  }
+
+  return course;
+}
+
+async function assertLessonOwnership(lessonId: string, user: CurrentUser) {
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    select: {
+      id: true,
+      courseId: true,
+      course: {
+        select: {
+          tutor: {
+            select: { userId: true },
+          },
+        },
+      },
+    },
+  });
+
+  if (!lesson) {
+    throw new Error("Lesson tidak ditemukan.");
+  }
+
+  if (user.role !== "ADMIN" && lesson.course.tutor.userId !== user.id) {
+    throw new Error("Anda tidak memiliki akses untuk mengubah lesson ini.");
+  }
+
+  return lesson;
+}
 
 export async function createCourse(input: CreateCourseInput) {
   const user = await requireRole(["TUTOR", "ADMIN"]);
@@ -53,8 +113,9 @@ export async function createCourse(input: CreateCourseInput) {
 }
 
 export async function updateCourse(input: z.infer<typeof updateCourseSchema>) {
-  await requireRole(["TUTOR", "ADMIN"]);
+  const user = await requireRole(["TUTOR", "ADMIN"]);
   const { courseId, ...data } = updateCourseSchema.parse(input);
+  await assertCourseOwnership(courseId, user);
 
   const course = await prisma.course.update({
     where: { id: courseId },
@@ -69,8 +130,9 @@ export async function updateCourse(input: z.infer<typeof updateCourseSchema>) {
 }
 
 export async function createLesson(courseId: string, input: CreateLessonInput) {
-  await requireRole(["TUTOR", "ADMIN"]);
+  const user = await requireRole(["TUTOR", "ADMIN"]);
   const data = createLessonSchema.parse(input);
+  await assertCourseOwnership(courseId, user);
   const embedUrl = getVideoEmbedUrl(data.videoUrl);
 
   if (!embedUrl) {
@@ -96,8 +158,9 @@ export async function createLesson(courseId: string, input: CreateLessonInput) {
 }
 
 export async function updateLesson(input: z.infer<typeof updateLessonSchema>) {
-  await requireRole(["TUTOR", "ADMIN"]);
+  const user = await requireRole(["TUTOR", "ADMIN"]);
   const { lessonId, ...data } = updateLessonSchema.parse(input);
+  await assertLessonOwnership(lessonId, user);
 
   const embedUrl = data.videoUrl ? getVideoEmbedUrl(data.videoUrl) : undefined;
 
@@ -116,7 +179,8 @@ export async function updateLesson(input: z.infer<typeof updateLessonSchema>) {
 }
 
 export async function deleteLesson(lessonId: string) {
-  await requireRole(["TUTOR", "ADMIN"]);
+  const user = await requireRole(["TUTOR", "ADMIN"]);
+  await assertLessonOwnership(lessonId, user);
 
   const lesson = await prisma.lesson.delete({
     where: { id: lessonId },
@@ -128,7 +192,8 @@ export async function deleteLesson(lessonId: string) {
 
 
 export async function submitCourseForReview(courseId: string) {
-  await requireRole(["TUTOR", "ADMIN"]);
+  const user = await requireRole(["TUTOR", "ADMIN"]);
+  await assertCourseOwnership(courseId, user);
 
   const course = await prisma.course.update({
     where: { id: courseId },
@@ -211,13 +276,40 @@ export async function markLessonComplete(input: {
   enrollmentId: string;
   lessonId: string;
 }) {
-  await requireRole(["LEARNER"]);
+  const user = await requireRole(["LEARNER"]);
+  const data = markLessonCompleteSchema.parse(input);
+
+  const enrollment = await prisma.enrollment.findUnique({
+    where: { id: data.enrollmentId },
+    select: {
+      id: true,
+      learnerId: true,
+      courseId: true,
+    },
+  });
+
+  if (!enrollment) {
+    throw new Error("Enrollment tidak ditemukan.");
+  }
+
+  if (enrollment.learnerId !== user.id) {
+    throw new Error("Anda tidak memiliki akses ke enrollment ini.");
+  }
+
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: data.lessonId },
+    select: { id: true, courseId: true },
+  });
+
+  if (!lesson || lesson.courseId !== enrollment.courseId) {
+    throw new Error("Lesson tidak ditemukan pada course ini.");
+  }
 
   await prisma.lessonProgress.upsert({
     where: {
       enrollmentId_lessonId: {
-        enrollmentId: input.enrollmentId,
-        lessonId: input.lessonId,
+        enrollmentId: data.enrollmentId,
+        lessonId: data.lessonId,
       },
     },
     update: {
@@ -225,17 +317,19 @@ export async function markLessonComplete(input: {
       completedAt: new Date(),
     },
     create: {
-      enrollmentId: input.enrollmentId,
-      lessonId: input.lessonId,
+      enrollmentId: data.enrollmentId,
+      lessonId: data.lessonId,
       completed: true,
       completedAt: new Date(),
     },
   });
 
-  return calculateCourseProgress(input.enrollmentId);
+  return calculateCourseProgress(data.enrollmentId);
 }
 
 export async function calculateCourseProgress(enrollmentId: string) {
+  const user = await requireRole(["LEARNER", "ADMIN"]);
+
   const enrollment = await prisma.enrollment.findUnique({
     where: { id: enrollmentId },
     include: {
@@ -246,6 +340,10 @@ export async function calculateCourseProgress(enrollmentId: string) {
 
   if (!enrollment) {
     throw new Error("Enrollment tidak ditemukan.");
+  }
+
+  if (user.role !== "ADMIN" && enrollment.learnerId !== user.id) {
+    throw new Error("Anda tidak memiliki akses ke enrollment ini.");
   }
 
   const totalLessons = enrollment.course.lessons.length;
@@ -277,13 +375,35 @@ export async function submitCourseRating(input: {
   rating: number;
   review?: string;
 }) {
-  await requireRole(["LEARNER"]);
+  const user = await requireRole(["LEARNER"]);
+  const data = submitCourseRatingSchema.parse(input);
+
+  const existingEnrollment = await prisma.enrollment.findUnique({
+    where: { id: data.enrollmentId },
+    select: {
+      id: true,
+      learnerId: true,
+      status: true,
+    },
+  });
+
+  if (!existingEnrollment) {
+    throw new Error("Enrollment tidak ditemukan.");
+  }
+
+  if (existingEnrollment.learnerId !== user.id) {
+    throw new Error("Anda tidak memiliki akses untuk memberi rating pada course ini.");
+  }
+
+  if (existingEnrollment.status !== "COMPLETED") {
+    throw new Error("Rating hanya dapat diberikan setelah course selesai.");
+  }
 
   const enrollment = await prisma.enrollment.update({
-    where: { id: input.enrollmentId },
+    where: { id: data.enrollmentId },
     data: {
-      rating: input.rating,
-      review: input.review,
+      rating: data.rating,
+      review: data.review,
     },
   });
 

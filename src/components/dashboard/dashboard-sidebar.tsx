@@ -7,6 +7,7 @@ import {
   LogOut,
   Users,
 } from "lucide-react";
+import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -91,14 +92,17 @@ export function DashboardSidebar({
       </nav>
 
       <div className="mt-auto p-6">
-        <Link
-          href="/"
-          onClick={onNavigate}
-          className="flex h-14 items-center gap-4 rounded-2xl px-4 text-base font-bold text-slate-500 transition-all hover:bg-red-50 hover:text-red-600"
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate?.();
+            void signOut({ callbackUrl: "/" });
+          }}
+          className="flex h-14 w-full items-center gap-4 rounded-2xl px-4 text-left text-base font-bold text-slate-500 transition-all hover:bg-red-50 hover:text-red-600"
         >
           <LogOut className="size-5" aria-hidden="true" />
           Keluar
-        </Link>
+        </button>
       </div>
     </aside>
   );
