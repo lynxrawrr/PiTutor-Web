@@ -100,7 +100,9 @@ export function getGoogleDriveEmbedUrl(url: string): string | null {
     return null;
   }
 
-  const fileMatch = parsedUrl.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  const fileMatch = parsedUrl.pathname.match(
+    /\/file\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/,
+  );
   const fileId = fileMatch?.[1] ?? parsedUrl.searchParams.get("id");
 
   if (!fileId || !/^[a-zA-Z0-9_-]+$/.test(fileId)) {

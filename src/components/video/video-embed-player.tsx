@@ -16,21 +16,28 @@ export function VideoEmbedPlayer({
   embedUrl,
   className,
 }: VideoEmbedPlayerProps) {
-  const [loaded, setLoaded] = useState(false);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const isLoaded = Boolean(embedUrl) && loadedUrl === embedUrl;
 
   if (!embedUrl) {
     return (
       <div
         className={cn(
-          "flex aspect-video items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-100 text-slate-600",
+          "flex aspect-video items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]",
           className,
         )}
       >
         <div className="flex max-w-sm flex-col items-center gap-3 px-6 text-center">
-          <AlertCircle className="size-8 text-orange-500" aria-hidden="true" />
+          <AlertCircle
+            className="size-8 text-[var(--warning)]"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           <div>
-            <p className="font-semibold text-slate-900">Video belum tersedia</p>
-            <p className="mt-1 text-sm">
+            <p className="text-sm font-semibold text-[var(--text-primary)]">
+              Video belum tersedia
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
               URL video tidak valid atau belum bisa diubah menjadi embed.
             </p>
           </div>
@@ -42,21 +49,25 @@ export function VideoEmbedPlayer({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm",
+        "relative overflow-hidden rounded-xl border border-[var(--border)] bg-black",
         className,
       )}
     >
-      {!loaded ? (
-        <div className="absolute inset-0 animate-pulse bg-slate-900" />
+      {!isLoaded ? (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 animate-pulse bg-[#111315]"
+        />
       ) : null}
       <iframe
+        key={embedUrl}
         className="aspect-video w-full"
         title={title}
         src={embedUrl}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share"
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
-        onLoad={() => setLoaded(true)}
+        onLoad={() => setLoadedUrl(embedUrl)}
       />
     </div>
   );

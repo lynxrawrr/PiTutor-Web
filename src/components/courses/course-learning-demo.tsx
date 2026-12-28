@@ -4,26 +4,40 @@ import { useMachine } from "@xstate/react";
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   CheckCircle2,
+  ExternalLink,
   FileText,
+  Info,
   Loader2,
   Star,
-  Trophy,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { toast } from "sonner";
 
-import { VideoEmbedPlayer } from "@/components/video/video-embed-player";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { markLessonComplete, submitCourseRating } from "@/lib/actions/course.actions";
-import type { CourseDto } from "@/types/dtos";
+import { Progress } from "@/components/ui/progress";
+import { VideoEmbedPlayer } from "@/components/video/video-embed-player";
+import {
+  markLessonComplete,
+  submitCourseRating,
+} from "@/lib/actions/course.actions";
 import { courseLearningMachine } from "@/lib/machines/course-learning.machine";
 import { cn } from "@/lib/utils";
-import { getVideoEmbedUrl } from "@/lib/utils/video";
+import { detectVideoProvider, getVideoEmbedUrl } from "@/lib/utils/video";
+import type { CourseDto } from "@/types/dtos";
+
+const ratingLabels: Record<number, string> = {
+  1: "Kurang memuaskan",
+  2: "Perlu perbaikan",
+  3: "Cukup baik",
+  4: "Bagus",
+  5: "Sangat memuaskan",
+};
 
 export function CourseLearningDemo({ course }: { course: CourseDto }) {
   const [snapshot, send] = useMachine(courseLearningMachine);
@@ -71,7 +85,7 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
           ? { type: "VIDEO_READY" }
           : { type: "VIDEO_ERROR", error: "Video URL tidak valid." },
       );
-    }, 450);
+    }, 300);
 
     return () => window.clearTimeout(timer);
   }, [lessons, send, snapshot]);
@@ -83,6 +97,9 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
   const activeLessonIndex = activeLesson
     ? lessons.findIndex((lesson) => lesson.id === activeLesson.id)
     : -1;
+  const videoProvider = activeLesson
+    ? detectVideoProvider(activeLesson.videoUrl)
+    : null;
   const embedUrl = activeLesson
     ? activeLesson.embedUrl ?? getVideoEmbedUrl(activeLesson.videoUrl)
     : null;
@@ -93,32 +110,17 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
     lessons.length === 0
       ? 0
       : Math.round((completedLessonIds.length / lessons.length) * 100);
+  const hasModuleUrl = Boolean(
+    activeLesson?.moduleUrl && activeLesson.moduleUrl !== "#",
+  );
 
   const lessonStateLabel = useMemo(() => {
-    if (snapshot.matches("loadingVideo")) {
-      return "Memuat video";
-    }
-
-    if (snapshot.matches("savingProgress")) {
-      return "Menyimpan progress";
-    }
-
-    if (snapshot.matches("courseCompleted")) {
-      return "Course selesai";
-    }
-
-    if (snapshot.matches("submittingRating")) {
-      return "Mengirim rating";
-    }
-
-    if (snapshot.matches("ratingSubmitted")) {
-      return "Rating terkirim";
-    }
-
-    if (snapshot.matches("videoError")) {
-      return "Video bermasalah";
-    }
-
+    if (snapshot.matches("loadingVideo")) return "Memuat video";
+    if (snapshot.matches("savingProgress")) return "Menyimpan progres";
+    if (snapshot.matches("courseCompleted")) return "Course selesai";
+    if (snapshot.matches("submittingRating")) return "Mengirim ulasan";
+    if (snapshot.matches("ratingSubmitted")) return "Ulasan terkirim";
+    if (snapshot.matches("videoError")) return "Video bermasalah";
     return "Sedang belajar";
   }, [snapshot]);
 
@@ -144,18 +146,18 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
         new Set([...completedLessonIds, activeLesson.id]),
       );
       setCompletedLessonIds(nextCompletedIds);
-      toast.success("Materi selesai!");
+      toast.success("Materi ditandai selesai.");
 
       if (updatedEnrollment.status === "COMPLETED") {
         setIsEnrollmentCompleted(true);
         send({ type: "COURSE_COMPLETED" });
-        toast.success("Selamat! Course selesai.");
+        toast.success("Seluruh materi pada course ini selesai.");
       } else {
         send({ type: "SAVE_SUCCESS" });
       }
     } catch {
-      toast.error("Gagal menyimpan progress.");
-      send({ type: "SAVE_FAILED", error: "Gagal simpan" });
+      toast.error("Gagal menyimpan progres.");
+      send({ type: "SAVE_FAILED", error: "Gagal menyimpan progres." });
     }
   }
 
@@ -166,7 +168,9 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
     }
 
     if (!isEnrollmentCompleted) {
-      toast.error("Selesaikan semua materi terlebih dahulu sebelum memberi rating.");
+      toast.error(
+        "Selesaikan semua materi terlebih dahulu sebelum memberi rating.",
+      );
       return;
     }
 
@@ -183,13 +187,13 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
         rating,
         review,
       });
-      toast.success("Terima kasih atas reviewnya!");
+      toast.success("Terima kasih atas ulasan Anda.");
       send({ type: "RATING_SUCCESS" });
     } catch (caughtError) {
       const message =
         caughtError instanceof Error
           ? caughtError.message
-          : "Gagal mengirim review.";
+          : "Gagal mengirim ulasan.";
       toast.error(message);
       send({ type: "RATING_FAILED", error: message });
     }
@@ -197,19 +201,25 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
 
   if (lessons.length === 0 || !activeLesson) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--canvas)] p-6 text-[var(--text-primary)]">
         <Card className="w-full max-w-lg p-8 text-center">
-          <h1 className="text-2xl font-black text-slate-950">{course.title}</h1>
-          <p className="mt-3 text-sm font-medium text-slate-500">
+          <h1 className="text-xl font-bold text-[var(--text-primary)]">
+            {course.title}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
             Course ini belum memiliki materi pembelajaran. Silakan cek kembali
             setelah tutor menambahkan lesson.
           </p>
           <div className="mt-6 flex justify-center">
             <Link
               href={`/dashboard/learner/courses/${course.slug}`}
-              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-600"
+              className={buttonVariants({ variant: "secondary" })}
             >
-              <ArrowLeft className="size-4" aria-hidden="true" />
+              <ArrowLeft
+                className="size-4"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
               Kembali ke Detail Course
             </Link>
           </div>
@@ -224,112 +234,162 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
     snapshot.matches("ratingSubmitted")
   ) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4 md:p-8 selection:bg-blue-100">
-        <Card className="relative z-10 w-full max-w-3xl overflow-hidden border-none shadow-2xl shadow-blue-600/10 rounded-[2.5rem]">
-          <div className="bg-gradient-to-br from-blue-600 to-purple-700 p-10 text-center text-white">
-            <motion.div
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-white/20 shadow-inner ring-1 ring-white/30"
-            >
-              <Trophy className="size-10 text-white" aria-hidden="true" />
-            </motion.div>
-            <h1 className="mt-6 text-3xl font-black tracking-tight leading-tight md:text-4xl">
-              Luar Biasa! Course Selesai.
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--canvas)] p-4 text-[var(--text-primary)] md:p-8">
+        <Card className="w-full max-w-2xl overflow-hidden">
+          <div className="border-b border-[var(--border)] bg-[var(--accent-subtle)] px-6 py-8 text-center md:px-10">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-xl border border-[var(--accent)]/25 bg-[var(--surface)] text-[var(--accent)]">
+              <Award className="size-7" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <h1 className="mt-4 text-2xl font-bold tracking-tight text-[var(--text-primary)] md:text-3xl">
+              Course Selesai
             </h1>
-            <p className="mt-3 text-blue-50/80 font-medium">
-              Anda telah menguasai seluruh materi pada <br />
-              <span className="font-bold text-white underline decoration-white/30 underline-offset-4">{course.title}</span>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Anda telah menyelesaikan{" "}
+              <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
+                {completedLessonIds.length}/{lessons.length}
+              </span>{" "}
+              materi pada{" "}
+              <span className="font-semibold text-[var(--text-primary)]">
+                {course.title}
+              </span>
+              .
             </p>
           </div>
 
-          <div className="bg-white p-8 md:p-12">
+          <div className="p-6 md:p-8">
             {!snapshot.matches("ratingSubmitted") ? (
-              <div className="space-y-10">
+              <div className="space-y-6">
                 <div className="text-center">
-                  <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Beri Rating Pengalaman Belajar</h3>
-                  <div className="flex justify-center gap-3">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => setRating(star)}
-                        className="group relative transition-all active:scale-90"
-                      >
-                        <Star
-                          className={cn(
-                            "size-10 md:size-12 transition-all duration-300",
-                            star <= rating
-                              ? "fill-amber-400 text-amber-400 scale-110 drop-shadow-[0_0_15px_rgba(251,191,36,0.4)]"
-                              : "text-slate-100 group-hover:text-amber-200",
-                          )}
-                        />
-                        {star === rating && (
-                          <motion.div
-                            layoutId="star-glow-mid"
-                            className="absolute inset-0 bg-amber-400/20 blur-xl rounded-full"
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
+                    Beri rating pengalaman belajar
+                  </p>
+                  <div
+                    className="mt-4 flex justify-center gap-2"
+                    role="radiogroup"
+                    aria-label="Rating course"
+                  >
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const active = star <= rating;
+                      return (
+                        <button
+                          key={star}
+                          type="button"
+                          role="radio"
+                          aria-checked={rating === star}
+                          aria-label={`${star} dari 5 bintang - ${ratingLabels[star]}`}
+                          onClick={() => setRating(star)}
+                          className="rounded-lg p-1.5 transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                        >
+                          <Star
+                            strokeWidth={1.75}
+                            className={cn(
+                              "size-8 transition-colors",
+                              active
+                                ? "fill-[var(--warning)] text-[var(--warning)]"
+                                : "text-[var(--border)] hover:text-[var(--warning)]",
+                            )}
+                            aria-hidden="true"
                           />
-                        )}
-                      </button>
-                    ))}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="mt-4 text-lg font-black text-slate-800">
-                    {rating === 5 ? "Sempurna! 😍" : rating === 4 ? "Sangat Bagus! 😊" : rating === 3 ? "Bagus 👍" : rating === 2 ? "Cukup 😐" : rating === 1 ? "Kurang Memuaskan 😞" : "Pilih bintang"}
+                  <p className="mt-2.5 text-sm font-medium text-[var(--text-secondary)]">
+                    {rating > 0
+                      ? ratingLabels[rating]
+                      : "Pilih 1 sampai 5 bintang"}
                   </p>
                 </div>
 
-                <div className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Ulasan Anda (Opsional)</label>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="course-review-textarea"
+                    className="block text-sm font-medium text-[var(--text-primary)]"
+                  >
+                    Ulasan Anda (opsional)
+                  </label>
                   <textarea
+                    id="course-review-textarea"
                     value={review}
                     onChange={(e) => setReview(e.target.value)}
-                    placeholder="Apa hal yang paling Anda sukai dari materi ini?"
-                    className="min-h-[120px] w-full rounded-3xl border border-slate-100 bg-slate-50/50 p-6 text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:border-blue-500/20 focus:bg-white focus:ring-4 focus:ring-blue-600/5"
+                    placeholder="Bagikan bagian materi yang paling membantu atau saran untuk tutor..."
+                    className="min-h-[110px] w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
                 </div>
 
                 {snapshot.context.error ? (
-                  <div className="rounded-2xl bg-orange-50 p-4 text-sm font-bold text-orange-700">
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-subtle)] px-4 py-3 text-xs font-medium text-[var(--danger)]"
+                  >
                     {snapshot.context.error}
                   </div>
                 ) : null}
 
                 <Button
-                  className="w-full h-14 rounded-2xl bg-slate-900 font-black shadow-xl shadow-slate-950/10 transition-all hover:bg-blue-600 border-none text-white"
+                  className="w-full"
+                  size="lg"
                   onClick={handleRatingSubmit}
                   disabled={snapshot.matches("submittingRating") || rating === 0}
                 >
                   {snapshot.matches("submittingRating") ? (
-                    <Loader2 className="size-5 animate-spin mr-2" />
+                    <Loader2
+                      className="size-4 animate-spin"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   ) : (
-                    <CheckCircle2 className="size-5 mr-2" />
+                    <CheckCircle2
+                      className="size-4"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   )}
-                  {rating > 0 ? "Kirim Review" : "Pilih Rating"}
+                  {rating > 0 ? "Kirim Ulasan" : "Pilih Rating Terlebih Dahulu"}
                 </Button>
               </div>
             ) : (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="rounded-3xl bg-emerald-50 py-12 px-6 text-center ring-1 ring-emerald-100"
-              >
-                <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg mb-6">
-                  <CheckCircle2 className="size-8" />
+              <div className="rounded-xl border border-[var(--success)]/30 bg-[var(--success-subtle)] px-6 py-8 text-center">
+                <div className="mx-auto flex size-12 items-center justify-center rounded-lg bg-[var(--success)] text-white">
+                  <CheckCircle2
+                    className="size-6"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </div>
-                <h4 className="text-xl font-black text-emerald-950">Terima Kasih!</h4>
-                <p className="mt-2 text-slate-600 font-medium max-w-xs mx-auto">
-                  Ulasan Anda sangat berarti bagi pengembangan materi di Pitutor.
+                <h2 className="mt-4 text-lg font-bold text-[var(--text-primary)]">
+                  Ulasan berhasil disimpan
+                </h2>
+                <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                  Terima kasih sudah membantu tutor dan mahasiswa lain di
+                  Pitutor.
                 </p>
-              </motion.div>
+              </div>
             )}
 
-            <div className="mt-8 flex justify-center">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => selectLesson(activeLesson.id)}
+              >
+                <ArrowLeft
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                Kembali ke Materi
+              </Button>
               <Link
                 href="/dashboard/learner"
-                className="group flex items-center gap-2 text-slate-400 font-black uppercase tracking-widest text-[10px] transition-all hover:text-blue-600"
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
               >
-                Kembali ke Dashboard
-                <ArrowRight className="size-3 transition-transform group-hover:translate-x-1" />
+                Ke Dashboard Learner
+                <ArrowRight
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </div>
@@ -339,49 +399,64 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-slate-50 lg:flex-row">
-      <main className="order-1 flex-1 overflow-y-auto lg:order-2">
-        <div className="mx-auto max-w-5xl p-6 lg:p-10">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <Badge variant="blue">{lessonStateLabel}</Badge>
-            <h2 className="mt-2 text-3xl font-black text-slate-950">
-              {activeLesson.title}
-            </h2>
+    <div className="flex min-h-screen flex-col bg-[var(--canvas)] text-[var(--text-primary)]">
+      {/* Compact Workspace Topbar */}
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-4 md:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link
+            href={`/dashboard/learner/courses/${course.slug}`}
+            aria-label="Kembali ke detail course"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            <ArrowLeft
+              className="size-4"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </Link>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+              {course.title}
+            </p>
+            <p className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+              {completedLessonIds.length}/{lessons.length} selesai ({progress}%)
+            </p>
           </div>
-            <div className="flex items-center gap-3">
-              {isEnrollmentCompleted && (
-                <Button
-                  variant="secondary"
-                  className="h-12 rounded-2xl px-6 font-black border-slate-200"
-                  onClick={() => send({ type: "COURSE_COMPLETED" })}
-                >
-                  <Star className="mr-2 size-5 text-amber-500" />
-                  Beri Rating
-                </Button>
-              )}
-              <Button
-                variant="purple"
-                className="h-12 rounded-2xl px-6 font-black shadow-lg shadow-purple-600/10"
-                disabled={isCompleted || snapshot.matches("savingProgress")}
-                onClick={markComplete}
-              >
-                {snapshot.matches("savingProgress") ? (
-                  <Loader2 className="mr-2 size-5 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="mr-2 size-5" />
-                )}
-                {isCompleted ? "Sudah Selesai" : "Tandai Selesai"}
-              </Button>
-            </div>
-          </div>
+        </div>
 
-          <div className="mt-8 aspect-video overflow-hidden rounded-[32px] border border-slate-100 bg-black shadow-2xl">
+        <div className="flex items-center gap-3">
+          {isEnrollmentCompleted && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => send({ type: "COURSE_COMPLETED" })}
+            >
+              <Star
+                className="size-3.5 text-[var(--warning)]"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              Beri Rating
+            </Button>
+          )}
+          <ThemeToggle />
+        </div>
+      </header>
+
+      {/* Main 70/30 Split Content */}
+      <div className="mx-auto grid w-full max-w-[1440px] flex-1 gap-6 p-4 md:p-6 lg:grid-cols-12">
+        {/* Left 70% (~8 cols): Video Player + Details + Module PDF */}
+        <main className="space-y-6 lg:col-span-8">
+          <div className="space-y-3">
             {snapshot.matches("loadingVideo") ? (
-              <div className="flex h-full flex-col items-center justify-center gap-4 bg-slate-900 text-white">
-                <Loader2 className="size-10 animate-spin text-blue-500" />
-                <p className="font-bold tracking-widest text-slate-400">
-                  MEMUAT VIDEO...
+              <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-xl border border-[var(--border)] bg-[#111315] text-white">
+                <Loader2
+                  className="size-8 animate-spin text-[#2DD4BF]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <p className="font-mono text-xs text-[#A1A1AA]">
+                  Memuat video...
                 </p>
               </div>
             ) : (
@@ -390,150 +465,230 @@ export function CourseLearningDemo({ course }: { course: CourseDto }) {
                 embedUrl={embedUrl}
               />
             )}
+
+            {videoProvider === "GOOGLE_DRIVE" && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
+                <span className="inline-flex items-center gap-2">
+                  <Info
+                    className="size-4 shrink-0 text-[var(--accent)]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  Video Google Drive memerlukan izin akses{" "}
+                  <strong className="font-semibold text-[var(--text-primary)]">
+                    Anyone with the link
+                  </strong>{" "}
+                  agar dapat diputar.
+                </span>
+                <a
+                  href={activeLesson.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+                >
+                  Buka di tab baru
+                  <ExternalLink
+                    className="size-3.5"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            )}
           </div>
 
-          <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_300px]">
-            <div className="space-y-6">
-              <h3 className="text-xl font-black text-slate-950">
+          {/* Lesson Header & Complete Action */}
+          <Card className="p-5 md:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge>{lessonStateLabel}</Badge>
+                  <span className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                    Lesson {activeLessonIndex + 1} dari {lessons.length} ·{" "}
+                    {activeLesson.duration} menit
+                  </span>
+                </div>
+                <h1 className="mt-2.5 text-xl font-bold tracking-tight text-[var(--text-primary)] md:text-2xl">
+                  {activeLesson.title}
+                </h1>
+              </div>
+
+              <Button
+                className="shrink-0"
+                disabled={isCompleted || snapshot.matches("savingProgress")}
+                onClick={markComplete}
+              >
+                {snapshot.matches("savingProgress") ? (
+                  <Loader2
+                    className="size-4 animate-spin"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <CheckCircle2
+                    className="size-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                )}
+                {isCompleted ? "Sudah Selesai" : "Tandai Selesai"}
+              </Button>
+            </div>
+
+            <div className="mt-5 border-t border-[var(--border)] pt-5">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 Deskripsi Materi
-              </h3>
-              <p className="text-lg font-medium leading-relaxed text-slate-500">
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {activeLesson.description ||
-                  "Tidak ada deskripsi untuk materi ini."}
+                  "Tidak ada deskripsi tambahan untuk materi ini."}
               </p>
             </div>
-            <aside className="space-y-6">
-              <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-xl shadow-slate-200/50">
-                <p className="text-xs font-black uppercase tracking-widest text-slate-400">
-                  Resources
-                </p>
-                <div className="mt-4 space-y-3">
-                  {activeLesson.moduleUrl ? (
-                    <a
-                      href={activeLesson.moduleUrl}
-                      className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 transition hover:bg-slate-100"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <FileText className="size-6 text-blue-600" aria-hidden="true" />
-                      <span className="text-sm font-black text-slate-900">
-                        Modul Pembelajaran
-                      </span>
-                    </a>
-                  ) : (
-                    <div className="flex items-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-4 text-slate-400">
-                      <FileText className="size-5 shrink-0" aria-hidden="true" />
-                      <span className="text-xs font-semibold">
-                        Belum ada modul PDF untuk materi ini.
-                      </span>
-                    </div>
-                  )}
-                </div>
+
+            <div className="mt-5 border-t border-[var(--border)] pt-5">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Modul Pembelajaran
+              </h2>
+              <div className="mt-3">
+                {hasModuleUrl ? (
+                  <a
+                    href={activeLesson.moduleUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-subtle)] hover:text-[var(--accent)]"
+                  >
+                    <FileText
+                      className="size-4 text-[var(--accent)]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>Buka Modul PDF</span>
+                    <ExternalLink
+                      className="size-3.5 text-[var(--text-secondary)]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </a>
+                ) : (
+                  <div className="flex items-center gap-2.5 rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 text-xs text-[var(--text-secondary)]">
+                    <FileText
+                      className="size-4 shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>Belum ada modul PDF untuk materi ini.</span>
+                  </div>
+                )}
               </div>
-            </aside>
-          </div>
+            </div>
 
-          <div className="mt-12 flex items-center justify-between border-t border-slate-100 pt-8">
-            <Button
-              variant="ghost"
-              className="h-12 rounded-2xl px-6 font-black"
-              disabled={activeLessonIndex === 0}
-              onClick={() => selectLesson(lessons[activeLessonIndex - 1].id)}
-            >
-              <ArrowLeft className="mr-2 size-5" />
-              Sebelumnya
-            </Button>
-            <Button
-              variant="ghost"
-              className="h-12 rounded-2xl px-6 font-black"
-              disabled={activeLessonIndex === lessons.length - 1}
-              onClick={() => selectLesson(lessons[activeLessonIndex + 1].id)}
-            >
-              Selanjutnya
-              <ArrowRight className="ml-2 size-5" />
-            </Button>
-          </div>
-        </div>
-      </main>
+            <div className="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-5">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={activeLessonIndex <= 0}
+                onClick={() => selectLesson(lessons[activeLessonIndex - 1].id)}
+              >
+                <ArrowLeft
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                Sebelumnya
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={activeLessonIndex >= lessons.length - 1}
+                onClick={() => selectLesson(lessons[activeLessonIndex + 1].id)}
+              >
+                Selanjutnya
+                <ArrowRight
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </Button>
+            </div>
+          </Card>
+        </main>
 
-      <aside className="order-2 w-full border-t border-slate-200 bg-white lg:h-full lg:w-80 lg:order-1 lg:border-t-0 lg:border-r">
-        <div className="flex h-20 items-center gap-3 border-b border-slate-100 px-6">
-          <Link
-            href={`/dashboard/learner/courses/${course.slug}`}
-            className="flex size-10 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition hover:bg-slate-100"
-          >
-            <ArrowLeft className="size-5" aria-hidden="true" />
-          </Link>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-black text-slate-950">
-              {course.title}
-            </p>
-            <p className="text-xs font-bold text-slate-400">
-              Progress: {progress}%
-            </p>
-          </div>
-        </div>
+        {/* Right 30% (~4 cols): Lesson List Sidebar & Progress */}
+        <aside className="lg:col-span-4">
+          <Card className="sticky top-20 overflow-hidden">
+            <div className="border-b border-[var(--border)] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  Daftar Materi
+                </h2>
+                <span className="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">
+                  {completedLessonIds.length}/{lessons.length} selesai
+                </span>
+              </div>
+              <Progress value={progress} className="mt-3 h-2" />
+            </div>
 
-        <div className="max-h-[60vh] overflow-y-auto p-4 lg:max-h-[calc(100vh-80px)]">
-          <p className="mb-4 text-xs font-black uppercase tracking-widest text-slate-400">
-            Daftar Materi
-          </p>
-          <div className="space-y-2">
-            {lessons.map((lesson, index) => {
-              const isActive = lesson.id === activeLesson.id;
-              const completed = completedLessonIds.includes(lesson.id);
+            <div className="max-h-[60vh] divide-y divide-[var(--border)] overflow-y-auto lg:max-h-[calc(100vh-12rem)]">
+              {lessons.map((lesson, index) => {
+                const isActive = lesson.id === activeLesson.id;
+                const completed = completedLessonIds.includes(lesson.id);
 
-              return (
-                <button
-                  key={lesson.id}
-                  onClick={() => selectLesson(lesson.id)}
-                  className={cn(
-                    "flex w-full items-start gap-3 rounded-2xl p-4 text-left transition-all",
-                    isActive
-                      ? "bg-blue-600 text-white shadow-xl shadow-blue-600/20"
-                      : "hover:bg-slate-50",
-                  )}
-                >
-                  <span
+                return (
+                  <button
+                    key={lesson.id}
+                    type="button"
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={() => selectLesson(lesson.id)}
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-black",
+                      "flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors duration-150",
                       isActive
-                        ? "border-white/40 bg-white/20 text-white"
-                        : completed
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-600"
-                          : "border-slate-200 bg-slate-50 text-slate-400",
+                        ? "bg-[var(--accent-subtle)]"
+                        : "bg-[var(--surface)] hover:bg-[var(--surface-subtle)]",
                     )}
                   >
-                    {completed ? (
-                      <CheckCircle2 className="size-3" />
-                    ) : (
-                      index + 1
-                    )}
-                  </span>
-                  <div className="min-w-0">
-                    <p
+                    <span
                       className={cn(
-                        "truncate text-sm font-black",
-                        isActive ? "text-white" : "text-slate-900",
+                        "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-semibold tabular-nums",
+                        isActive
+                          ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                          : completed
+                            ? "border-[var(--success)]/40 bg-[var(--success-subtle)] text-[var(--success)]"
+                            : "border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]",
                       )}
                     >
-                      {lesson.title}
-                    </p>
-                    <p
-                      className={cn(
-                        "mt-1 text-[10px] font-bold",
-                        isActive ? "text-blue-100" : "text-slate-400",
+                      {completed ? (
+                        <CheckCircle2
+                          className="size-3.5"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        index + 1
                       )}
-                    >
-                      {lesson.duration} Menit
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </aside>
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={cn(
+                          "line-clamp-2 text-sm leading-snug",
+                          isActive
+                            ? "font-semibold text-[var(--accent)]"
+                            : "font-medium text-[var(--text-primary)]",
+                        )}
+                      >
+                        {lesson.title}
+                      </p>
+                      <p className="mt-1 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                        {lesson.duration} menit
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+        </aside>
+      </div>
     </div>
   );
 }
