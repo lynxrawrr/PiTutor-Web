@@ -108,18 +108,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         const authUser = user as AuthUser;
         token.id = authUser.id;
+        token.name = authUser.name;
         token.role = authUser.role;
         token.roleSelected = authUser.roleSelected;
         token.institution = authUser.institution;
         token.major = authUser.major;
         token.picture = authUser.image;
-      }
-
-      if (token.email) {
+      } else if (trigger === "update" && token.email) {
         const dbUser = await prisma.user.findUnique({
           where: { email: token.email.toLowerCase() },
         });

@@ -3,8 +3,9 @@ import { prisma } from "@/lib/prisma";
 
 type QuizWithRelations = Awaited<ReturnType<typeof fetchQuizzes>>[number];
 
-async function fetchQuizzes() {
+async function fetchQuizzes(limit?: number) {
   return prisma.quiz.findMany({
+    take: limit,
     include: {
       category: true,
       questions: {
@@ -54,8 +55,8 @@ function mapQuiz(quiz: QuizWithRelations): QuizDto {
   };
 }
 
-export async function getQuizList() {
-  const quizzes = await fetchQuizzes();
+export async function getQuizList(limit?: number) {
+  const quizzes = await fetchQuizzes(limit);
 
   return quizzes.map(mapQuiz);
 }

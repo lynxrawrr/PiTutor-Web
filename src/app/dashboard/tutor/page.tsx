@@ -1,7 +1,6 @@
 import { BookOpen, CalendarDays, CheckCircle2, Clock3 } from "lucide-react";
 import Link from "next/link";
 
-import { AutoRefresh } from "@/components/common/auto-refresh";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,7 +17,6 @@ export default async function TutorDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <AutoRefresh />
       <section className="rounded-3xl bg-gradient-to-br from-purple-600 to-blue-600 px-8 py-10 text-white shadow-2xl shadow-purple-600/20">
         <h1 className="text-4xl font-black">Dashboard Tutor</h1>
         <p className="mt-3 max-w-5xl pl-1 text-lg text-purple-50">

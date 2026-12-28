@@ -24,6 +24,5 @@ export function useQuizzes() {
   return useQuery({
     queryKey: ["quizzes"],
     queryFn: () => fetchJson<QuizDto[]>("/api/quizzes"),
-    refetchInterval: 5000,
   });
 }

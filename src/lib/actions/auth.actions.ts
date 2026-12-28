@@ -1,19 +1,17 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { selectableRoleSchema } from "@/lib/validations/auth.validation";
 
-export async function selectRoleAction(formData: FormData) {
+export async function selectRoleAction(roleInput: string) {
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect("/sign-in");
+    throw new Error("Silakan masuk terlebih dahulu.");
   }
 
-  const role = selectableRoleSchema.parse(formData.get("role"));
+  const role = selectableRoleSchema.parse(roleInput);
 
   await prisma.user.update({
     where: { id: session.user.id },
@@ -48,9 +46,11 @@ export async function selectRoleAction(formData: FormData) {
     },
   });
 
-  if (role === "TUTOR") {
-    redirect("/dashboard/tutor/pending");
-  }
-
-  redirect(`/dashboard/${role.toLowerCase()}`);
+  return {
+    role,
+    redirectTo:
+      role === "TUTOR"
+        ? "/dashboard/tutor/pending"
+        : `/dashboard/${role.toLowerCase()}`,
+  };
 }

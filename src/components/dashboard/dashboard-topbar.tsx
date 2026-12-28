@@ -5,7 +5,7 @@ import { Bell, LogOut, Menu, Search, Settings, X, UserCircle } from "lucide-reac
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { CurrentUser } from "@/lib/auth";
@@ -23,22 +23,107 @@ type Notification = {
   time: string;
 };
 
+const MAX_READ_NOTIFICATION_IDS = 100;
+const READ_STORAGE_EVENT = "pitutor:notifications-read";
+
+function getReadStorageKey(userId: string) {
+  return `pitutor:read-notifications:${userId}`;
+}
+
+function subscribeReadNotifications(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(READ_STORAGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(READ_STORAGE_EVENT, callback);
+  };
+}
+
+function parseReadIds(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is string => typeof item === "string")
+      .slice(-MAX_READ_NOTIFICATION_IDS);
+  } catch {
+    return [];
+  }
+}
+
+function formatRelativeTime(isoTime: string) {
+  const timestamp = Date.parse(isoTime);
+  if (Number.isNaN(timestamp)) return "";
+  const diffSeconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+
+  if (diffSeconds < 60) return "Baru saja";
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `${diffHours} jam lalu`;
+  const diffDays = Math.floor(diffHours / 24);
+  return `${diffDays} hari lalu`;
+}
+
 export function DashboardTopbar({ user, onMenuClick }: DashboardTopbarProps) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
+  const storageKey = getReadStorageKey(user.id);
 
-  const { data: notifications = [] } = useQuery({
+  const rawReadIds = useSyncExternalStore(
+    subscribeReadNotifications,
+    () => {
+      try {
+        return window.localStorage.getItem(storageKey) ?? "[]";
+      } catch {
+        return "[]";
+      }
+    },
+    () => "[]",
+  );
+
+  const readIds = useMemo(() => parseReadIds(rawReadIds), [rawReadIds]);
+
+  const { data: rawNotifications = [] } = useQuery({
     queryKey: ["notifications"],
     queryFn: async () => {
       const res = await fetch("/api/notifications");
       if (!res.ok) return [];
       const payload = await res.json();
-      return payload.data as Notification[];
+      return (payload.data ?? []) as Notification[];
     },
-    refetchInterval: 10000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
   });
+
+  const notifications = useMemo(() => {
+    const map = new Map<string, Notification>();
+    for (const item of rawNotifications) {
+      map.set(item.id, item);
+    }
+    return Array.from(map.values());
+  }, [rawNotifications]);
+
+  const readIdSet = useMemo(() => new Set(readIds), [readIds]);
+  const unreadCount = useMemo(
+    () => notifications.filter((item) => !readIdSet.has(item.id)).length,
+    [notifications, readIdSet],
+  );
+
+  function markAllNotificationsRead() {
+    if (notifications.length === 0) return;
+    const merged = Array.from(
+      new Set([...readIds, ...notifications.map((item) => item.id)]),
+    ).slice(-MAX_READ_NOTIFICATION_IDS);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(merged));
+      window.dispatchEvent(new Event(READ_STORAGE_EVENT));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
 
   // Close menus when clicking outside
   useEffect(() => {
@@ -92,32 +177,71 @@ export function DashboardTopbar({ user, onMenuClick }: DashboardTopbarProps) {
             onClick={() => setShowNotifications(!showNotifications)}
           >
             <Bell className="size-6" aria-hidden="true" />
-            {notifications.length > 0 && (
+            {unreadCount > 0 && (
               <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-red-500 ring-2 ring-white" />
             )}
           </Button>
 
           {showNotifications && (
             <div className="absolute -right-12 sm:right-0 mt-4 w-[calc(100vw-2rem)] sm:w-80 rounded-3xl border border-slate-100 bg-white p-5 shadow-2xl shadow-blue-950/10 ring-1 ring-slate-950/5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="font-black text-slate-950">Notifikasi</p>
-                <button 
-                  onClick={() => setShowNotifications(false)}
-                  className="text-slate-400 hover:text-slate-600"
-                >
-                  <X className="size-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllNotificationsRead}
+                      className="text-[11px] font-bold text-blue-600 hover:underline"
+                    >
+                      Tandai semua dibaca
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Tutup notifikasi"
+                    onClick={() => setShowNotifications(false)}
+                    className="text-slate-400 hover:text-slate-600"
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
               <div className="mt-4 max-h-[300px] overflow-y-auto space-y-3 pr-1">
                 {notifications.length > 0 ? (
-                  notifications.map((n) => (
-                    <div key={n.id} className="rounded-2xl bg-blue-50/50 p-3 ring-1 ring-blue-100">
-                      <p className="text-xs font-black text-blue-700">{n.title}</p>
-                      <p className="mt-1 text-[11px] font-bold text-slate-600 leading-tight">
-                        {n.message}
-                      </p>
-                    </div>
-                  ))
+                  notifications.map((n) => {
+                    const isRead = readIdSet.has(n.id);
+                    const relativeTime = formatRelativeTime(n.time);
+                    return (
+                      <div
+                        key={n.id}
+                        className={
+                          isRead
+                            ? "rounded-2xl bg-slate-50/80 p-3 ring-1 ring-slate-100 opacity-75"
+                            : "rounded-2xl bg-blue-50/50 p-3 ring-1 ring-blue-100"
+                        }
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p
+                            className={
+                              isRead
+                                ? "text-xs font-bold text-slate-700"
+                                : "text-xs font-black text-blue-700"
+                            }
+                          >
+                            {n.title}
+                          </p>
+                          {relativeTime && (
+                            <span className="shrink-0 text-[10px] font-semibold text-slate-400">
+                              {relativeTime}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-[11px] font-bold text-slate-600 leading-tight">
+                          {n.message}
+                        </p>
+                      </div>
+                    );
+                  })
                 ) : (
                   <div className="rounded-2xl bg-slate-50 p-3 text-center text-xs font-bold text-slate-500">
                     Belum ada notifikasi baru lainnya.

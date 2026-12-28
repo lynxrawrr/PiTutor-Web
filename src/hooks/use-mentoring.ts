@@ -27,7 +27,6 @@ export function useMentors() {
         "/api/mentoring/mentors",
         "Data mentor gagal dimuat.",
       ),
-    refetchInterval: 5000,
   });
 }
 
@@ -39,6 +38,7 @@ export function useBookings() {
         "/api/mentoring/bookings",
         "Data booking gagal dimuat.",
       ),
-    refetchInterval: 5000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
   });
 }

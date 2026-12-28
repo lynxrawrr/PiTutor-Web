@@ -23,7 +23,6 @@ export function useCourses() {
   return useQuery({
     queryKey: ["courses"],
     queryFn: () => fetchJson<CourseDto[]>("/api/courses"),
-    refetchInterval: 5000,
   });
 }
 

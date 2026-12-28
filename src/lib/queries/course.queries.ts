@@ -4,8 +4,13 @@ import { prisma } from "@/lib/prisma";
 
 type CourseWithRelations = Awaited<ReturnType<typeof fetchCourses>>[number];
 
-async function fetchCourses() {
+async function fetchCourses(options?: {
+  limit?: number;
+  status?: "PUBLISHED";
+}) {
   return prisma.course.findMany({
+    where: options?.status ? { status: options.status } : undefined,
+    take: options?.limit,
     include: {
       tutor: {
         include: {
@@ -81,13 +86,11 @@ function mapCourse(course: CourseWithRelations, learnerId?: string): CourseDto {
   };
 }
 
-export async function getCourseList() {
+export async function getCourseList(limit?: number) {
   const user = await getCurrentUser();
-  const courses = await fetchCourses();
+  const courses = await fetchCourses({ status: "PUBLISHED", limit });
 
-  return courses
-    .filter((course) => course.status === "PUBLISHED")
-    .map((course) => mapCourse(course, user?.id));
+  return courses.map((course) => mapCourse(course, user?.id));
 }
 
 export async function getTutorCourses() {

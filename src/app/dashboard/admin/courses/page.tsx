@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { CourseReviewActions } from "@/components/admin/course-review-actions";
-import { AutoRefresh } from "@/components/common/auto-refresh";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth";
@@ -14,7 +13,6 @@ export default async function AdminCoursesPage() {
 
   return (
     <div className="space-y-6">
-      <AutoRefresh />
       <div>
         <h1 className="text-4xl font-black text-slate-950">Course Review</h1>
         <p className="mt-2 text-slate-500">

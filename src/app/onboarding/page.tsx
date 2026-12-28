@@ -1,29 +1,8 @@
-import { GraduationCap, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 
+import { OnboardingRoleCards } from "@/components/auth/onboarding-role-cards";
 import { Card } from "@/components/ui/card";
-import { selectRoleAction } from "@/lib/actions/auth.actions";
-import { requireUser, type AppRole } from "@/lib/auth";
-
-const roles: Array<{
-  label: string;
-  role: AppRole;
-  description: string;
-  icon: LucideIcon;
-}> = [
-  {
-    label: "Learner",
-    role: "LEARNER",
-    description: "Belajar course, booking mentoring, dan mengerjakan quiz.",
-    icon: GraduationCap,
-  },
-  {
-    label: "Tutor",
-    role: "TUTOR",
-    description: "Membuat course, mengatur jadwal, dan menerima booking.",
-    icon: Users,
-  },
-];
+import { requireUser } from "@/lib/auth";
 
 export default async function OnboardingPage() {
   const user = await requireUser();
@@ -46,31 +25,7 @@ export default async function OnboardingPage() {
           membatasi akses dashboard learner, tutor, dan admin.
         </p>
 
-        <div className="mt-7 grid gap-4 sm:grid-cols-2">
-          {roles.map((role) => {
-            const Icon = role.icon;
-
-            return (
-              <form key={role.role} action={selectRoleAction}>
-                <input type="hidden" name="role" value={role.role} />
-                <button
-                  type="submit"
-                  className="h-full w-full rounded-2xl border border-slate-200 bg-white p-6 text-left transition hover:border-blue-300 hover:shadow-lg"
-                >
-                  <span className="grid size-12 place-items-center rounded-2xl bg-blue-50 text-blue-600">
-                    <Icon className="size-6" aria-hidden="true" />
-                  </span>
-                  <span className="mt-5 block text-xl font-black text-slate-950">
-                    {role.label}
-                  </span>
-                  <span className="mt-2 block text-sm font-semibold leading-6 text-slate-500">
-                    {role.description}
-                  </span>
-                </button>
-              </form>
-            );
-          })}
-        </div>
+        <OnboardingRoleCards />
       </Card>
     </main>
   );
