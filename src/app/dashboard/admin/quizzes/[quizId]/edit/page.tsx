@@ -6,6 +6,7 @@ import { QuizBuilderForm } from "@/components/admin/quiz-builder-form";
 import { Card } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getActiveCategoryNames } from "@/lib/queries/category.queries";
 
 export default async function AdminEditQuizPage({
   params,
@@ -15,17 +16,20 @@ export default async function AdminEditQuizPage({
   await requireRole(["ADMIN"]);
   const { quizId } = await params;
 
-  const quiz = await prisma.quiz.findUnique({
-    where: { id: quizId },
-    include: {
-      category: true,
-      questions: {
-        include: {
-          options: true,
+  const [quiz, categories] = await Promise.all([
+    prisma.quiz.findUnique({
+      where: { id: quizId },
+      include: {
+        category: true,
+        questions: {
+          include: {
+            options: true,
+          },
         },
       },
-    },
-  });
+    }),
+    getActiveCategoryNames(),
+  ]);
 
   if (!quiz) {
     notFound();
@@ -66,7 +70,7 @@ export default async function AdminEditQuizPage({
           Sesuaikan pertanyaan, pilihan jawaban, atau durasi quiz ini.
         </p>
         <div className="mt-6">
-          <QuizBuilderForm initialData={initialData} />
+          <QuizBuilderForm initialData={initialData} categories={categories} />
         </div>
       </Card>
     </div>

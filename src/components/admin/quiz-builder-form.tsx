@@ -12,7 +12,6 @@ import {
   createQuizCategory,
   deleteQuiz,
 } from "@/lib/actions/quiz.actions";
-import { COURSE_CATEGORIES } from "@/lib/constants";
 import { formatZodError } from "@/lib/utils/error";
 
 type DraftQuestion = {
@@ -31,6 +30,7 @@ const textareaClassName =
   "mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--accent)]/20";
 
 type QuizBuilderFormProps = {
+  categories: string[];
   initialData?: {
     id: string;
     title: string;
@@ -42,11 +42,17 @@ type QuizBuilderFormProps = {
   };
 };
 
-export function QuizBuilderForm({ initialData }: QuizBuilderFormProps) {
+export function QuizBuilderForm({
+  categories,
+  initialData,
+}: QuizBuilderFormProps) {
   const router = useRouter();
   const [categoryName, setCategoryName] = useState(
     initialData?.categoryName ?? "",
   );
+  const isInitialCategoryOutsideActive =
+    Boolean(initialData?.categoryName) &&
+    !categories.includes(initialData?.categoryName ?? "");
   const [title, setTitle] = useState(initialData?.title ?? "");
   const [description, setDescription] = useState(
     initialData?.description ?? "",
@@ -168,7 +174,12 @@ export function QuizBuilderForm({ initialData }: QuizBuilderFormProps) {
             className={inputClassName}
           >
             <option value="">Pilih Kategori</option>
-            {COURSE_CATEGORIES.map((cat) => (
+            {isInitialCategoryOutsideActive && initialData?.categoryName ? (
+              <option value={initialData.categoryName}>
+                {initialData.categoryName} (Tersimpan)
+              </option>
+            ) : null}
+            {categories.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
               </option>

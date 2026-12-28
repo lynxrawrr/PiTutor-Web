@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { TutorCourseForm } from "@/components/tutor/tutor-course-form";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getActiveCategoryNames } from "@/lib/queries/category.queries";
 
 export default async function EditCoursePage({
   params,
@@ -14,9 +15,12 @@ export default async function EditCoursePage({
   await requireRole(["TUTOR", "ADMIN"]);
   const { courseId } = await params;
 
-  const course = await prisma.course.findUnique({
-    where: { id: courseId },
-  });
+  const [course, categories] = await Promise.all([
+    prisma.course.findUnique({
+      where: { id: courseId },
+    }),
+    getActiveCategoryNames(),
+  ]);
 
   if (!course) {
     notFound();
@@ -32,7 +36,12 @@ export default async function EditCoursePage({
         Kembali ke Detail Course
       </Link>
 
-      <TutorCourseForm mode="course" courseId={courseId} initialData={course} />
+      <TutorCourseForm
+        mode="course"
+        courseId={courseId}
+        initialData={course}
+        categories={categories}
+      />
     </div>
   );
 }

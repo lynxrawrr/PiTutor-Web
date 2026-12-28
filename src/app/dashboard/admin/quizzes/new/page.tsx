@@ -4,9 +4,11 @@ import Link from "next/link";
 import { QuizBuilderForm } from "@/components/admin/quiz-builder-form";
 import { Card } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth";
+import { getActiveCategoryNames } from "@/lib/queries/category.queries";
 
 export default async function AdminNewQuizPage() {
   await requireRole(["ADMIN"]);
+  const categories = await getActiveCategoryNames();
 
   return (
     <div className="space-y-6">
@@ -26,7 +28,7 @@ export default async function AdminNewQuizPage() {
           Rancang kategori, paket soal, pilihan jawaban, dan pembahasan kuis.
         </p>
         <div className="mt-6">
-          <QuizBuilderForm />
+          <QuizBuilderForm categories={categories} />
         </div>
       </Card>
     </div>

@@ -13,12 +13,12 @@ import {
   updateCourse,
   updateLesson,
 } from "@/lib/actions/course.actions";
-import { COURSE_CATEGORIES } from "@/lib/constants";
 import { formatZodError } from "@/lib/utils/error";
 
 type TutorCourseFormProps = {
   mode: "course" | "lesson";
   courseId?: string;
+  categories?: string[];
   initialData?: {
     id: string;
     title: string;
@@ -40,11 +40,15 @@ const inputClassName =
 export function TutorCourseForm({
   mode,
   courseId,
+  categories = [],
   initialData,
 }: TutorCourseFormProps) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isInitialCategoryInactive =
+    Boolean(initialData?.category) &&
+    !categories.includes(initialData?.category ?? "");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -208,11 +212,16 @@ export function TutorCourseForm({
                   id="tutor-form-category"
                   name="category"
                   required
-                  defaultValue={initialData?.category}
+                  defaultValue={initialData?.category ?? ""}
                   className={inputClassName}
                 >
                   <option value="">Pilih Kategori</option>
-                  {COURSE_CATEGORIES.map((cat) => (
+                  {isInitialCategoryInactive && initialData?.category ? (
+                    <option value={initialData.category}>
+                      {initialData.category} (Nonaktif)
+                    </option>
+                  ) : null}
+                  {categories.map((cat) => (
                     <option key={cat} value={cat}>
                       {cat}
                     </option>

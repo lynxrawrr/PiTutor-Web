@@ -12,11 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCourses } from "@/hooks/use-courses";
-import { COURSE_CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { CourseDto } from "@/types/dtos";
-
-const categories = ["Semua", ...COURSE_CATEGORIES];
 
 const levelLabel: Record<CourseDto["level"], string> = {
   BEGINNER: "Beginner",
@@ -24,10 +21,19 @@ const levelLabel: Record<CourseDto["level"], string> = {
   ADVANCED: "Advanced",
 };
 
-export function CourseCatalogClient() {
+type CourseCatalogClientProps = {
+  categories: string[];
+};
+
+export function CourseCatalogClient({ categories }: CourseCatalogClientProps) {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const { data: courses = [], isLoading, isError } = useCourses();
+
+  const filterCategories = useMemo(
+    () => ["Semua", ...categories],
+    [categories],
+  );
 
   const filteredCourses = useMemo(() => {
     const normalizedSearch = search.toLowerCase();
@@ -67,7 +73,7 @@ export function CourseCatalogClient() {
         role="tablist"
         aria-label="Filter kategori course"
       >
-        {categories.map((category) => {
+        {filterCategories.map((category) => {
           const isActive = selectedCategory === category;
           return (
             <button

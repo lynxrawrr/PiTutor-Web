@@ -46,20 +46,25 @@ type LandingClientProps = {
   courses: CourseDto[];
   featuredMentors: MentorDto[];
   quizHighlights: QuizDto[];
+  activeCategories?: string[];
 };
 
 export default function LandingClient({
   courses,
   featuredMentors,
   quizHighlights,
+  activeCategories = [],
 }: LandingClientProps) {
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [selectedLevel, setSelectedLevel] = useState<"ALL" | CourseDto["level"]>("ALL");
 
   const categories = useMemo(() => {
-    const unique = Array.from(new Set(courses.map((course) => course.category)));
-    return ["Semua", ...unique];
-  }, [courses]);
+    const source =
+      activeCategories.length > 0
+        ? activeCategories
+        : Array.from(new Set(courses.map((course) => course.category)));
+    return ["Semua", ...source];
+  }, [activeCategories, courses]);
 
   const filteredCourses = useMemo(() => {
     return courses.filter((course) => {

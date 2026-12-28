@@ -4,16 +4,20 @@ import Link from "next/link";
 import { ProfileForm } from "@/components/dashboard/profile-form";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getActiveCategoryNames } from "@/lib/queries/category.queries";
 
 export default async function SettingsPage() {
   const user = await requireUser();
 
-  let tutorProfile = null;
-  if (user.role === "TUTOR") {
-    tutorProfile = await prisma.tutorProfile.findUnique({
-      where: { userId: user.id },
-    });
-  }
+  const [tutorProfile, suggestedCategories] =
+    user.role === "TUTOR"
+      ? await Promise.all([
+          prisma.tutorProfile.findUnique({
+            where: { userId: user.id },
+          }),
+          getActiveCategoryNames(),
+        ])
+      : [null, []];
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -48,7 +52,10 @@ export default async function SettingsPage() {
           role: user.role,
           headline: tutorProfile?.headline ?? undefined,
           bio: tutorProfile?.bio ?? undefined,
+          expertise: tutorProfile?.expertise ?? [],
+          verified: tutorProfile?.verified ?? undefined,
         }}
+        suggestedCategories={suggestedCategories}
       />
     </div>
   );

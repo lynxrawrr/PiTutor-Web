@@ -1,4 +1,14 @@
-import { BookOpen, Code2, Cpu, Database, Network, Sigma } from "lucide-react";
+import {
+  BookOpen,
+  Code2,
+  Compass,
+  Cpu,
+  Database,
+  GraduationCap,
+  Layers,
+  Network,
+  Sigma,
+} from "lucide-react";
 import Image from "next/image";
 
 import { cn } from "@/lib/utils";
@@ -53,6 +63,43 @@ const categoryStyles: Record<
   },
 };
 
+const dynamicFallbackStyles: Array<{
+  bgClass: string;
+  accentClass: string;
+  patternStroke: string;
+  variant: "rings" | "grid" | "diagonal" | "waves" | "dots";
+  icon: typeof BookOpen;
+}> = [
+  {
+    bgClass: "bg-[#0F766E] dark:bg-[#0D4A45]",
+    accentClass: "text-[#CCFBF1]",
+    patternStroke: "rgba(204,251,241,0.22)",
+    variant: "rings",
+    icon: BookOpen,
+  },
+  {
+    bgClass: "bg-[#1B4332] dark:bg-[#133024]",
+    accentClass: "text-[#A7F3D0]",
+    patternStroke: "rgba(167,243,208,0.22)",
+    variant: "diagonal",
+    icon: Compass,
+  },
+  {
+    bgClass: "bg-[#2C3E50] dark:bg-[#1E2B37]",
+    accentClass: "text-[#BAE6FD]",
+    patternStroke: "rgba(186,230,253,0.22)",
+    variant: "grid",
+    icon: Layers,
+  },
+  {
+    bgClass: "bg-[#3F3F46] dark:bg-[#27272A]",
+    accentClass: "text-[#E4E4E7]",
+    patternStroke: "rgba(228,228,231,0.22)",
+    variant: "waves",
+    icon: GraduationCap,
+  },
+];
+
 function getCategoryStyle(category: string) {
   const normalized = category.toLowerCase();
   if (normalized.includes("data") && normalized.includes("basis")) {
@@ -75,13 +122,12 @@ function getCategoryStyle(category: string) {
   ) {
     return categoryStyles.Pemrograman;
   }
-  return {
-    bgClass: "bg-[#0F766E] dark:bg-[#0D4A45]",
-    accentClass: "text-[#CCFBF1]",
-    patternStroke: "rgba(204,251,241,0.22)",
-    variant: "rings" as const,
-    icon: BookOpen,
-  };
+
+  let hash = 0;
+  for (let i = 0; i < normalized.length; i += 1) {
+    hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+  }
+  return dynamicFallbackStyles[hash % dynamicFallbackStyles.length];
 }
 
 type CourseThumbnailProps = {

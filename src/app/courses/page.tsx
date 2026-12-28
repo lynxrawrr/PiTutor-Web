@@ -6,6 +6,7 @@ import { CourseThumbnail } from "@/components/courses/course-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { getActiveCategoryNames } from "@/lib/queries/category.queries";
 import { getCourseList } from "@/lib/queries/course.queries";
 import { cn } from "@/lib/utils";
 
@@ -28,8 +29,14 @@ export default async function PublicCoursesPage({
   const query = (params.q ?? "").trim();
   const activeCategory = (params.category ?? "").trim();
 
-  const allCourses = await getCourseList();
-  const categories = Array.from(new Set(allCourses.map((c) => c.category)));
+  const [allCourses, activeCategories] = await Promise.all([
+    getCourseList(),
+    getActiveCategoryNames(),
+  ]);
+  const categories =
+    activeCategories.length > 0
+      ? activeCategories
+      : Array.from(new Set(allCourses.map((c) => c.category)));
 
   const normalizedQuery = query.toLowerCase();
   const filteredCourses = allCourses.filter((course) => {

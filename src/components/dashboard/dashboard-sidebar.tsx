@@ -9,6 +9,7 @@ import {
   LogOut,
   PanelLeft,
   Settings,
+  Tags,
   Users,
 } from "lucide-react";
 import Image from "next/image";
@@ -40,6 +41,7 @@ const navItemsByRole = {
     { label: "Dashboard", href: "/dashboard/admin", icon: LayoutDashboard },
     { label: "Users", href: "/dashboard/admin/users", icon: Users },
     { label: "Course Review", href: "/dashboard/admin/courses", icon: BookOpen },
+    { label: "Kategori", href: "/dashboard/admin/categories", icon: Tags },
     { label: "Mentors", href: "/dashboard/admin/mentors", icon: Users },
     { label: "Quizzes", href: "/dashboard/admin/quizzes", icon: CircleHelp },
   ],
