@@ -1,82 +1,230 @@
-import { BookOpen, Clock3 } from "lucide-react";
-import Image from "next/image";
+import { BookOpen, Clock3, Star } from "lucide-react";
 import Link from "next/link";
 
-import { PitutorLogo } from "@/components/common/pitutor-logo";
+import { PublicNavbar } from "@/components/common/public-navbar";
+import { CourseThumbnail } from "@/components/courses/course-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getCourseList } from "@/lib/queries/course.queries";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default async function PublicCoursesPage() {
-  const courses = await getCourseList();
+const levelLabel = {
+  BEGINNER: "Beginner",
+  INTERMEDIATE: "Intermediate",
+  ADVANCED: "Advanced",
+} as const;
+
+type PublicCoursesPageProps = {
+  searchParams: Promise<{ q?: string; category?: string }>;
+};
+
+export default async function PublicCoursesPage({
+  searchParams,
+}: PublicCoursesPageProps) {
+  const params = await searchParams;
+  const query = (params.q ?? "").trim();
+  const activeCategory = (params.category ?? "").trim();
+
+  const allCourses = await getCourseList();
+  const categories = Array.from(new Set(allCourses.map((c) => c.category)));
+
+  const normalizedQuery = query.toLowerCase();
+  const filteredCourses = allCourses.filter((course) => {
+    const matchesCategory =
+      !activeCategory || course.category === activeCategory;
+    const matchesQuery =
+      !normalizedQuery ||
+      `${course.title} ${course.description} ${course.category} ${course.tutorName}`
+        .toLowerCase()
+        .includes(normalizedQuery);
+    return matchesCategory && matchesQuery;
+  });
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
-      <nav className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 md:px-8">
-          <Link href="/">
-            <PitutorLogo />
-          </Link>
-          <Link href="/sign-in" className={buttonVariants()}>
-            Masuk
-          </Link>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-white text-[var(--text-primary)] dark:bg-[#111315]">
+      <PublicNavbar activePath="/courses" initialQuery={query} />
 
-      <section className="mx-auto max-w-7xl px-5 py-12 md:px-8">
-        <Badge>Public Preview</Badge>
-        <h1 className="mt-4 text-4xl font-black text-slate-950">
-          Katalog Course Pitutor
-        </h1>
-        <p className="mt-3 max-w-2xl text-lg leading-8 text-slate-500">
-          Lihat course yang sudah dipublish. Enroll, progress, dan lesson
-          lengkap tersedia setelah masuk sebagai learner.
-        </p>
+      <section className="border-b border-[var(--border)] bg-[#F4F7F6] dark:bg-[#161A1E]">
+        <div className="mx-auto max-w-7xl px-5 py-10 md:px-8">
+          <p className="text-sm font-semibold text-[var(--accent)]">
+            Katalog Course
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            {query
+              ? `Hasil pencarian untuk "${query}"`
+              : "Eksplorasi Course Kuliah"}
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+            Telusuri course yang sudah disetujui dan dipublikasikan. Enroll,
+            pelacakan progres, dan akses penuh lesson tersedia setelah masuk
+            sebagai learner.
+          </p>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {courses.map((course) => (
-            <Card key={course.id} className="overflow-hidden">
-              <div className="relative h-48">
-                <Image
-                  className="object-cover"
-                  src={course.thumbnailUrl}
-                  alt={course.title}
-                  fill
-                  sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
-                />
-              </div>
-              <div className="p-6">
-                <Badge variant="green">{course.category}</Badge>
-                <h2 className="mt-4 text-xl font-black text-slate-950">
-                  {course.title}
-                </h2>
-                <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-500">
-                  {course.description}
-                </p>
-                <div className="mt-5 flex gap-4 text-sm font-bold text-slate-500">
-                  <span className="inline-flex items-center gap-2">
-                    <BookOpen className="size-4 text-emerald-500" />
-                    {course.lessons.length} lesson
-                  </span>
-                  <span className="inline-flex items-center gap-2">
-                    <Clock3 className="size-4 text-orange-500" />
-                    {course.duration} jam
-                  </span>
-                </div>
+          {categories.length > 0 && (
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <Link
+                href={query ? `/courses?q=${encodeURIComponent(query)}` : "/courses"}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  !activeCategory
+                    ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
+                    : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                )}
+              >
+                Semua ({allCourses.length})
+              </Link>
+              {categories.map((cat) => {
+                const isSelected = activeCategory === cat;
+                const href = query
+                  ? `/courses?q=${encodeURIComponent(query)}&category=${encodeURIComponent(cat)}`
+                  : `/courses?category=${encodeURIComponent(cat)}`;
+                return (
+                  <Link
+                    key={cat}
+                    href={href}
+                    className={cn(
+                      "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                      isSelected
+                        ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
+                        : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                    )}
+                  >
+                    {cat}
+                  </Link>
+                );
+              })}
+              {(query || activeCategory) && (
                 <Link
-                  href="/sign-in"
-                  className={buttonVariants({ className: "mt-6 w-full" })}
+                  href="/courses"
+                  className="ml-1 text-xs font-semibold text-[var(--accent)] hover:underline"
                 >
-                  Enroll Course
+                  Reset filter
                 </Link>
-              </div>
-            </Card>
-          ))}
+              )}
+            </div>
+          )}
         </div>
       </section>
-    </main>
+
+      <main className="mx-auto max-w-7xl px-5 py-10 md:px-8">
+        <p className="mb-6 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+          Menampilkan {filteredCourses.length} dari {allCourses.length} course
+        </p>
+
+        {filteredCourses.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredCourses.map((course) => (
+              <Card key={course.id} className="flex flex-col overflow-hidden">
+                <CourseThumbnail
+                  title={course.title}
+                  category={course.category}
+                  level={levelLabel[course.level]}
+                  thumbnailUrl={course.thumbnailUrl}
+                />
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="green">{course.category}</Badge>
+                    {course.reviews > 0 ? (
+                      <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                        <Star
+                          className="size-3.5 fill-[var(--warning)] text-[var(--warning)]"
+                          aria-hidden="true"
+                        />
+                        {course.rating.toFixed(1)}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-xs text-[var(--text-secondary)]">
+                        {levelLabel[course.level]}
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
+                    {course.title}
+                  </h2>
+                  <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
+                    Oleh {course.tutorName}
+                  </p>
+                  <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {course.description}
+                  </p>
+
+                  <div className="mt-auto pt-5">
+                    <div className="flex items-center gap-4 border-t border-[var(--border)] pt-4 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <BookOpen
+                          className="size-3.5 text-[var(--accent)]"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        {course.lessons.length} lesson
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock3
+                          className="size-3.5 text-[var(--text-secondary)]"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        {course.duration} jam
+                      </span>
+                    </div>
+                    <Link
+                      href="/sign-in"
+                      className={buttonVariants({ className: "mt-4 w-full" })}
+                    >
+                      Masuk untuk Enroll
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card className="border-dashed p-10 text-center">
+            <BookOpen
+              className="mx-auto size-8 text-[var(--text-secondary)]"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <p className="mt-3 text-base font-semibold text-[var(--text-primary)]">
+              {query || activeCategory
+                ? "Tidak ada course yang cocok dengan pencarian Anda"
+                : "Belum ada course yang dipublikasikan"}
+            </p>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              {query || activeCategory
+                ? "Coba kata kunci mata kuliah lain atau reset filter kategori."
+                : "Course baru akan muncul di sini setelah diajukan tutor dan disetujui admin."}
+            </p>
+            <div className="mt-5 flex justify-center gap-3">
+              {query || activeCategory ? (
+                <Link
+                  href="/courses"
+                  className={buttonVariants({ size: "sm" })}
+                >
+                  Lihat Semua Course
+                </Link>
+              ) : (
+                <Link
+                  href="/sign-up"
+                  className={buttonVariants({ size: "sm" })}
+                >
+                  Daftar Akun
+                </Link>
+              )}
+              <Link
+                href="/"
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
+              >
+                Kembali ke Beranda
+              </Link>
+            </div>
+          </Card>
+        )}
+      </main>
+    </div>
   );
 }

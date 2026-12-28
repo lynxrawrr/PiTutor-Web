@@ -12,13 +12,15 @@ const roles = [
   {
     label: "Learner",
     role: "LEARNER" as const,
-    description: "Belajar course, booking mentoring, dan mengerjakan quiz.",
+    description:
+      "Belajar video course, pesan sesi mentoring 1-on-1, dan kerjakan bank soal.",
     icon: GraduationCap,
   },
   {
     label: "Tutor",
     role: "TUTOR" as const,
-    description: "Membuat course, mengatur jadwal, dan menerima booking.",
+    description:
+      "Buat silabus course video embed, atur jadwal, dan terima booking learner.",
     icon: Users,
   },
 ];
@@ -46,7 +48,7 @@ export function OnboardingRoleCards() {
   }
 
   return (
-    <div className="mt-7 grid gap-4 sm:grid-cols-2">
+    <div className="mt-6 grid gap-4 sm:grid-cols-2">
       {roles.map((item) => {
         const Icon = item.icon;
         const isPending = submittingRole === item.role;
@@ -57,15 +59,15 @@ export function OnboardingRoleCards() {
             type="button"
             disabled={Boolean(submittingRole)}
             onClick={() => handleSelectRole(item.role)}
-            className="h-full w-full rounded-2xl border border-slate-200 bg-white p-6 text-left transition hover:border-blue-300 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-full w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-left transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent-subtle)] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span className="grid size-12 place-items-center rounded-2xl bg-blue-50 text-blue-600">
-              <Icon className="size-6" aria-hidden="true" />
+            <span className="flex size-10 items-center justify-center rounded-lg bg-[var(--accent-subtle)] text-[var(--accent)]">
+              <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <span className="mt-5 block text-xl font-black text-slate-950">
+            <span className="mt-4 block text-lg font-semibold text-[var(--text-primary)]">
               {isPending ? `Menyimpan ${item.label}...` : item.label}
             </span>
-            <span className="mt-2 block text-sm font-semibold leading-6 text-slate-500">
+            <span className="mt-1.5 block text-sm leading-relaxed text-[var(--text-secondary)]">
               {item.description}
             </span>
           </button>

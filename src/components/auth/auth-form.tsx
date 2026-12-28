@@ -31,16 +31,19 @@ const roleOptions: Array<{
   {
     role: "LEARNER",
     label: "Learner",
-    description: "Belajar course, mentoring, dan bank soal.",
+    description: "Belajar course, pesan jadwal mentoring, dan kerjakan bank soal.",
     icon: GraduationCap,
   },
   {
     role: "TUTOR",
     label: "Tutor",
-    description: "Membuat course dan membuka sesi mentoring.",
+    description: "Susun video course dan buka slot mentoring 1-on-1.",
     icon: Users,
   },
 ];
+
+const inputClassName =
+  "h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20";
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
@@ -84,7 +87,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       return;
     }
 
-    toast.success("Berhasil masuk!");
+    toast.success("Berhasil masuk.");
     router.replace(callbackUrl);
     router.refresh();
   }
@@ -133,82 +136,98 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
 
     setIsPending(false);
-    toast.success("Pendaftaran berhasil!");
+    toast.success("Pendaftaran berhasil.");
     await signInWithCredentials(email, password);
   }
 
   return (
     <div className="w-full">
-      <div className="mb-10">
-        <h1 className="text-4xl font-black text-slate-900 tracking-tight leading-tight">
-          {isSignUp ? "Daftar Akun Baru." : "Selamat Datang Kembali."}
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          {isSignUp ? "Daftar akun Pitutor" : "Masuk ke akun Anda"}
         </h1>
-        <p className="mt-3 text-base font-medium text-slate-500">
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
           {isSignUp
-            ? "Isi detail di bawah untuk memulai perjalananmu."
-            : "Gunakan email terdaftar untuk masuk ke sistem."}
+            ? "Lengkapi data di bawah untuk memilih peran belajar atau mengajar."
+            : "Gunakan email dan password yang sudah terdaftar."}
         </p>
       </div>
 
-      <form className="space-y-6" onSubmit={handleSubmit}>
+      <form className="space-y-4" onSubmit={handleSubmit}>
         {isSignUp ? (
-          <div className="space-y-2">
-            <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
-              Nama Lengkap
+          <div className="space-y-1.5">
+            <label
+              htmlFor="auth-name"
+              className="block text-sm font-medium text-[var(--text-primary)]"
+            >
+              Nama lengkap
             </label>
             <input
+              id="auth-name"
               required
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="h-14 w-full rounded-xl border border-slate-200 bg-white px-5 font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/5 shadow-sm"
-              placeholder="Ahmad Kurniawan"
+              className={inputClassName}
+              placeholder="Nama lengkap Anda"
             />
           </div>
         ) : null}
 
-        <div className="space-y-2">
-          <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
+        <div className="space-y-1.5">
+          <label
+            htmlFor="auth-email"
+            className="block text-sm font-medium text-[var(--text-primary)]"
+          >
             Email
           </label>
           <input
+            id="auth-email"
             required
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="h-14 w-full rounded-xl border border-slate-200 bg-white px-5 font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/5 shadow-sm"
-            placeholder="nama@email.com"
+            className={inputClassName}
+            placeholder="email@kampus.ac.id"
           />
         </div>
 
-        <div className="space-y-6">
-          <div className="space-y-2">
-            <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="auth-password"
+              className="block text-sm font-medium text-[var(--text-primary)]"
+            >
               Password
             </label>
             <input
+              id="auth-password"
               required
               type="password"
               minLength={6}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="h-14 w-full rounded-xl border border-slate-200 bg-white px-5 font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/5 shadow-sm"
-              placeholder="••••••••"
+              className={inputClassName}
+              placeholder="Minimal 6 karakter"
             />
           </div>
 
           {isSignUp ? (
-            <div className="space-y-2">
-              <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
-                Konfirmasi Password
+            <div className="space-y-1.5">
+              <label
+                htmlFor="auth-confirm-password"
+                className="block text-sm font-medium text-[var(--text-primary)]"
+              >
+                Konfirmasi password
               </label>
               <input
+                id="auth-confirm-password"
                 required
                 type="password"
                 minLength={6}
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                className="h-14 w-full rounded-xl border border-slate-200 bg-white px-5 font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/5 shadow-sm"
-                placeholder="••••••••"
+                className={inputClassName}
+                placeholder="Ulangi password"
               />
             </div>
           ) : null}
@@ -216,11 +235,11 @@ export function AuthForm({ mode }: AuthFormProps) {
 
         {isSignUp ? (
           <>
-            <div className="space-y-4">
-              <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
-                Pilih Role Utama
-              </label>
-              <div className="grid gap-3">
+            <fieldset className="space-y-2 pt-1">
+              <legend className="text-sm font-medium text-[var(--text-primary)]">
+                Peran utama
+              </legend>
+              <div className="grid gap-2.5">
                 {roleOptions.map((option) => {
                   const Icon = option.icon;
                   const isActive = option.role === role;
@@ -229,34 +248,34 @@ export function AuthForm({ mode }: AuthFormProps) {
                     <button
                       key={option.role}
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() => setRole(option.role)}
                       className={cn(
-                        "group flex items-center gap-4 rounded-xl border-2 p-4 text-left transition-all duration-300",
+                        "flex items-center gap-3 rounded-lg border p-3.5 text-left transition-colors duration-150",
                         isActive
-                          ? "border-blue-600 bg-blue-50/50 shadow-inner"
-                          : "border-slate-100 bg-white hover:border-blue-200 hover:shadow-md",
+                          ? "border-[var(--accent)] bg-[var(--accent-subtle)]"
+                          : "border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)]",
                       )}
                     >
                       <div
                         className={cn(
-                          "flex size-12 items-center justify-center rounded-xl transition-all duration-300 shadow-sm",
+                          "flex size-10 shrink-0 items-center justify-center rounded-lg",
                           isActive
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-50 text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-600",
+                            ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
+                            : "bg-[var(--surface-subtle)] text-[var(--text-secondary)]",
                         )}
                       >
-                        <Icon className="size-6 shrink-0" aria-hidden="true" />
+                        <Icon
+                          className="size-5"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
                       </div>
                       <div className="min-w-0">
-                        <span
-                          className={cn(
-                            "block font-black text-sm transition-colors",
-                            isActive ? "text-blue-900" : "text-slate-900",
-                          )}
-                        >
+                        <span className="block text-sm font-semibold text-[var(--text-primary)]">
                           {option.label}
                         </span>
-                        <span className="text-[10px] font-bold text-slate-400 line-clamp-1 leading-tight mt-0.5">
+                        <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
                           {option.description}
                         </span>
                       </div>
@@ -264,29 +283,37 @@ export function AuthForm({ mode }: AuthFormProps) {
                   );
                 })}
               </div>
-            </div>
+            </fieldset>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="auth-institution"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
+                >
                   Institusi
                 </label>
                 <input
+                  id="auth-institution"
                   value={institution}
                   onChange={(event) => setInstitution(event.target.value)}
-                  className="h-14 w-full rounded-xl border border-slate-200 bg-white px-5 font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/5 shadow-sm"
-                  placeholder="Nama Kampus"
+                  className={inputClassName}
+                  placeholder="Nama kampus"
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="auth-major"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
+                >
                   Jurusan
                 </label>
                 <input
+                  id="auth-major"
                   value={major}
                   onChange={(event) => setMajor(event.target.value)}
-                  className="h-14 w-full rounded-xl border border-slate-200 bg-white px-5 font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/5 shadow-sm"
-                  placeholder="Program Studi"
+                  className={inputClassName}
+                  placeholder="Program studi"
                 />
               </div>
             </div>
@@ -294,30 +321,36 @@ export function AuthForm({ mode }: AuthFormProps) {
         ) : null}
 
         {message ? (
-          <div className="rounded-xl bg-orange-50 p-4 text-xs font-black text-orange-700 border border-orange-100 animate-in fade-in slide-in-from-top-2">
+          <div
+            role="alert"
+            className="rounded-lg border border-[var(--danger)]/30 bg-[var(--danger-subtle)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger)]"
+          >
             {message}
           </div>
         ) : null}
 
         <Button
-          className={cn(
-            "w-full h-14 rounded-xl text-base font-black shadow-2xl transition-all active:scale-[0.98] mt-4 border-none text-white",
-            isSignUp
-              ? "bg-gradient-to-r from-emerald-600 to-blue-600 shadow-emerald-600/20"
-              : "bg-gradient-to-r from-blue-600 to-purple-600 shadow-blue-600/20",
-          )}
+          className="mt-2 w-full"
           size="lg"
           type="submit"
           disabled={isPending}
         >
           {isPending ? (
-            <Loader2 className="mr-2 size-5 animate-spin" />
+            <Loader2
+              className="size-4 animate-spin"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           ) : isSignUp ? (
-            <UserPlus className="mr-2 size-5" />
+            <UserPlus
+              className="size-4"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           ) : (
-            <LogIn className="mr-2 size-5" />
+            <LogIn className="size-4" strokeWidth={1.75} aria-hidden="true" />
           )}
-          {isSignUp ? "Buat Akun Sekarang" : "Masuk ke Dashboard"}
+          {isSignUp ? "Buat Akun" : "Masuk ke Dashboard"}
         </Button>
       </form>
     </div>

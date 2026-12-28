@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 
 import { OnboardingRoleCards } from "@/components/auth/onboarding-role-cards";
+import { PitutorLogo } from "@/components/common/pitutor-logo";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 
@@ -12,17 +14,20 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-      <Card className="w-full max-w-4xl p-8">
-        <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
-          Onboarding
-        </p>
-        <h1 className="mt-3 text-3xl font-black text-slate-950">
-          Pilih role untuk akun {user.name}
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--canvas)] p-6 text-[var(--text-primary)]">
+      <div className="mb-6 flex w-full max-w-3xl items-center justify-between">
+        <PitutorLogo />
+        <ThemeToggle />
+      </div>
+
+      <Card className="w-full max-w-3xl p-6 sm:p-8">
+        <p className="text-sm font-semibold text-[var(--accent)]">Onboarding</p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          Pilih peran untuk akun {user.name}
         </h1>
-        <p className="mt-2 max-w-2xl text-slate-500">
-          Role disimpan di database dan dipakai oleh Auth.js session untuk
-          membatasi akses dashboard learner, tutor, dan admin.
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+          Peran yang Anda pilih menentukan tampilan dashboard serta akses fitur
+          di Pitutor.
         </p>
 
         <OnboardingRoleCards />

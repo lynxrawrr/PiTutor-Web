@@ -1,10 +1,10 @@
-# DESIGN.md — Pitutor Design System ("Warm Academic Workspace")
+# DESIGN.md — Pitutor Design System ("Warm Academic Workspace" & Marketplace Learning)
 
-Arah visual Pitutor adalah **Warm Academic Workspace**: tenang, terstruktur, dan fungsional seperti ruang kerja akademik modern (terinspirasi kejelasan Notion, alur jadwal Cal.com, dan keterbacaan editorial Substack), selaras dengan identitas warna teal / biru-hijau logo Pitutor.
+Arah visual Pitutor memadukan **Course Marketplace Learning** (seperti Coursera, Dicoding, dan Udemy untuk halaman publik & katalog) dengan **Warm Academic Workspace** (seperti Notion dan Cal.com untuk dashboard belajar, jadwal mentoring, dan panel admin), selaras dengan identitas warna teal / biru-hijau Pitutor.
 
-**Dial Design:** `ENERGY 1 / RHYTHM 2 / MOTION 1`
-- **ENERGY 1 (Tenang):** fokus pada materi belajar, jadwal, dan evaluasi soal tanpa ornamen visual yang berisik.
-- **RHYTHM 2 (Terstruktur dengan variasi fungsional):** landing page memakai split hero dan variasi komposisi antar-section; dashboard memakai tata letak berdasarkan tugas utama per role.
+**Dial Design:** `ENERGY 2 / RHYTHM 2 / MOTION 1`
+- **ENERGY 2 (Informatif & Padat Konten):** halaman publik langsung menonjolkan katalog course, pencarian mata kuliah, tutor terverifikasi, dan bank soal tanpa ruang kosong melompong.
+- **RHYTHM 2 (Berirama antar-band):** band permukaan bergantian bersih (Light: `#FFFFFF` dengan `#F4F7F6` / `#F0FDFA` halus; Dark: `#111315` dengan `#161A1E`) dengan variasi struktur section.
 - **MOTION 1 (Fungsional & singkat):** transisi 150ms sampai 250ms hanya untuk respon interaksi dan perubahan state.
 
 ---
@@ -62,18 +62,20 @@ Gunakan teks gelap di latar terang (atau teks terang di latar gelap) agar selalu
 ---
 
 ## 3. Typography
-- **Heading & UI:** `Plus Jakarta Sans` (weight 400, 500, 600, 700) untuk keterbacaan bersih di layar desktop maupun mobile.
-- **Editorial Accent (opsional, maksimal 1 kata penekanan di Hero):** `Instrument Serif` (italic/regular) agar hero memiliki karakter akademik yang khas tanpa gimmick.
-- **Data, Jam Mentoring, Durasi Video, Skor Kuis:** `JetBrains Mono` dengan `tabular-nums` agar angka sejajar rapi di tabel, timer, dan daftar jadwal.
+- **Heading & UI:** `Plus Jakarta Sans` (weight 400, 500, 600, 700) untuk keterbacaan tegas dan bersih di hero, kartu katalog, maupun dashboard. Tidak menggunakan aksen serif miring di hero.
+- **Data, Jam Mentoring, Durasi Video, Skor Kuis:** `JetBrains Mono` dengan `tabular-nums` agar angka sejajar rapi di tabel, timer, metadata lesson, dan daftar jadwal.
 - **Iconography:** Lucide Icons dengan `strokeWidth={1.75}` dan ukuran konsisten (`16px` inline, `18px-20px` navigasi).
 
 ---
 
 ## 4. Layout, Elevation & Radius
-- **Landing Page Hero:** Full-viewport (`min-h-[100svh]`) dengan **2-column split layout**:
-  - Kolom kiri: nilai utama produk, deskripsi singkat spesifik, dan CTA utama/sekunder yang jelas.
-  - Kolom kanan: preview UI produk nyata (bukan ilustrasi generik atau teks tengah di atas orb buram).
-- **Elevation:** Utamakan struktur datar dengan `1px solid var(--border)` dan perbedaan warna `--canvas` vs `--surface`. Shadow (`shadow-sm` atau `shadow-md`) hanya dipakai untuk elemen mengambang seperti popover, dropdown, atau modal.
+- **Public Navbar (Coursera/Dicoding-style):** Logo, link `Eksplorasi Course`, search bar fungsional (navigasi ke `/courses?q=...`), link `Mentor`, `ThemeToggle`, `Masuk`, dan `Daftar Gratis`.
+- **Landing Page Hero (Course-First Banner):** Tinggi proporsional (`~500px-560px` di desktop, bukan `min-h-[100svh]` melompong) dengan latar band lembut (`#F4F7F6`/`#F0FDFA` di Light, `#161A1E` di Dark) dan border `1px`:
+  - Kolom kiri: headline tegas langsung ke manfaat belajar kuliah, subjudul 1-2 baris, 2 CTA utama, dan clickable chips **Topik Populer** ke `/courses?q=...`.
+  - Kolom kanan: visual produk learning nyata (Featured Course Card 16:9 + kartu mini Mentor 1-on-1 dengan jadwal).
+- **Landing Page Structure (Catalog-First):** Hero Banner -> Katalog Course Pilihan dengan tab filter kategori/level interaktif -> Grid Mentor Mahasiswa Terverifikasi -> Highlight Bank Soal/Kuis + Dual CTA Banner ("Jadi Tutor") -> Footer bersih tanpa `href="#"`.
+- **Alternating Surface Bands:** Light Mode bergantian `#FFFFFF` dan `#F4F7F6` / `#F0FDFA`; Dark Mode bergantian `#111315` dan `#161A1E`.
+- **Elevation:** Utamakan struktur datar dengan `1px solid var(--border)` dan perbedaan warna antar-band. Shadow (`shadow-sm` atau `shadow-md`) hanya dipakai untuk elemen mengambang seperti popover, dropdown, atau modal.
 - **Border Radius konsisten:**
   - `rounded-lg` (`8px`): tombol, input, badge, item navigasi.
   - `rounded-xl` (`12px`): kartu, panel, popover, modal, thumbnail.

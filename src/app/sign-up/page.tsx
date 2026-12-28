@@ -1,10 +1,10 @@
+import { ArrowLeft, BookOpen, CheckCircle2, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import { AuthForm } from "@/components/auth/auth-form";
 import { PitutorLogo } from "@/components/common/pitutor-logo";
-import { buttonVariants } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function SignUpPage() {
@@ -15,93 +15,78 @@ export default async function SignUpPage() {
   }
 
   return (
-    <main className="min-h-screen w-full bg-white font-sans">
-      <div className="mx-auto flex min-h-screen max-w-7xl flex-col lg:flex-row">
-        <section className="relative hidden flex-1 flex-col bg-white p-12 lg:flex xl:p-20">
-          <div className="relative z-10 flex h-full flex-col">
-            <div className="mb-12">
-              <Link
-                href="/"
-                className={buttonVariants({
-                  variant: "ghost",
-                  className:
-                    "h-auto gap-2 p-0 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:bg-transparent hover:text-emerald-600",
-                })}
-              >
-                <ArrowLeft className="size-3" />
-                Kembali ke Beranda
-              </Link>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <PitutorLogo className="origin-left scale-110" />
-            </div>
-
-            <div className="mt-20 max-w-lg">
-              <p className="mb-6 text-[13px] font-black uppercase tracking-[0.3em] text-emerald-600">
-                Join the Movement
-              </p>
-              <h1 className="text-6xl font-black leading-[1.1] tracking-tighter text-slate-900 xl:text-7xl">
-                Mulai berbagi{" "}
-                <span className="bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
-                  ilmu & inspirasi
-                </span>{" "}
-                di Pitutor.
-              </h1>
-              <p className="mt-10 text-lg font-medium leading-relaxed text-slate-500 xl:text-xl">
-                Jadilah tutor atau learner. Bangun reputasi akademikmu dan bantu
-                sesama mahasiswa mencapai impian mereka.
-              </p>
-            </div>
-
-            <div className="mt-auto pt-20">
-              <div className="mb-6 flex -space-x-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <div
-                    key={i}
-                    className="size-10 rounded-full border-2 border-white bg-slate-100 ring-1 ring-slate-100/50"
-                  />
-                ))}
-              </div>
-              <p className="text-sm font-bold text-slate-400">
-                Bergabung bersama ribuan mahasiswa lainnya.
-              </p>
-            </div>
+    <main className="min-h-screen w-full bg-[var(--canvas)] text-[var(--text-primary)]">
+      <div className="mx-auto flex min-h-screen max-w-6xl flex-col lg:flex-row">
+        {/* Left Side: Role Overview */}
+        <section className="hidden flex-1 flex-col justify-between border-r border-[var(--border)] bg-[var(--surface)] p-12 lg:flex xl:p-16">
+          <div className="flex items-center justify-between">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              Kembali ke beranda
+            </Link>
+            <ThemeToggle />
           </div>
+
+          <div className="my-12 max-w-md">
+            <PitutorLogo />
+            <h2 className="mt-8 text-3xl font-bold tracking-tight text-[var(--text-primary)] xl:text-4xl">
+              Mulai belajar sebagai Learner atau berbagi materi sebagai Tutor.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
+              Setiap akun terhubung ke dashboard sesuai peran. Pendaftaran Tutor
+              akan ditinjau admin terlebih dahulu sebelum membuka kelas.
+            </p>
+
+            <ul className="mt-8 space-y-3 text-sm text-[var(--text-secondary)]">
+              <li className="flex items-center gap-3">
+                <BookOpen className="size-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
+                <span>Learner: akses katalog course, mentoring, dan bank soal</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <Users className="size-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
+                <span>Tutor: buat silabus video embed dan atur slot mentoring</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <CheckCircle2 className="size-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} aria-hidden="true" />
+                <span>Verifikasi tutor dan review course oleh admin platform</span>
+              </li>
+            </ul>
+          </div>
+
+          <p className="text-xs text-[var(--text-secondary)]">
+            {`© ${new Date().getFullYear()} Pitutor`}
+          </p>
         </section>
 
-        <section className="flex w-full flex-col bg-white lg:w-[500px] xl:w-[540px]">
-          <div className="flex flex-1 flex-col items-center justify-center p-8 sm:p-16 lg:p-12 xl:p-20">
-            <div className="mb-12 flex w-full items-center justify-between lg:hidden">
+        {/* Right Side: Form */}
+        <section className="flex w-full flex-col justify-between bg-[var(--canvas)] p-6 sm:p-12 lg:w-[480px] xl:w-[520px] xl:p-16">
+          <div className="flex items-center justify-between lg:hidden">
+            <Link href="/" aria-label="Beranda Pitutor">
               <PitutorLogo />
-              <Link
-                href="/"
-                className="text-sm font-bold text-emerald-600 hover:underline"
-              >
-                Beranda
-              </Link>
-            </div>
-
-            <div className="w-full max-w-[400px]">
-              <AuthForm mode="sign-up" />
-
-              <div className="mt-10 text-center">
-                <p className="text-sm font-bold text-slate-400">
-                  Sudah memiliki akun?{" "}
-                  <Link
-                    href="/sign-in"
-                    className="ml-1 font-black text-emerald-600 transition-all hover:text-emerald-700 hover:underline"
-                  >
-                    Masuk ke Dashboard
-                  </Link>
-                </p>
-              </div>
-            </div>
-
-            <footer className="mt-20 text-center text-[11px] font-bold uppercase tracking-widest text-slate-300">
-              {`Copyright ${new Date().getFullYear()} Pitutor Platform - Academic Excellence`}
-            </footer>
+            </Link>
+            <ThemeToggle />
           </div>
+
+          <div className="mx-auto my-10 w-full max-w-[380px] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 lg:my-auto lg:border-0 lg:bg-transparent lg:p-0">
+            <AuthForm mode="sign-up" />
+
+            <p className="mt-6 text-center text-sm text-[var(--text-secondary)]">
+              Sudah punya akun?{" "}
+              <Link
+                href="/sign-in"
+                className="font-semibold text-[var(--accent)] hover:underline"
+              >
+                Masuk ke dashboard
+              </Link>
+            </p>
+          </div>
+
+          <p className="text-center text-xs text-[var(--text-secondary)] lg:hidden">
+            {`© ${new Date().getFullYear()} Pitutor`}
+          </p>
         </section>
       </div>
     </main>
